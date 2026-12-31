@@ -19,9 +19,9 @@ interface TorchProps {
 }
 
 const TORCH_SIZES: Record<CardSize, { width: number; height: number; glow: number }> = {
-  regular: { width: 52, height: 100, glow: 168 },
-  compact: { width: 40, height: 76, glow: 138 },
-  tiny: { width: 34, height: 64, glow: 118 },
+  regular: { width: 46, height: 88, glow: 152 },
+  compact: { width: 36, height: 70, glow: 126 },
+  tiny: { width: 30, height: 58, glow: 106 },
 };
 
 /**

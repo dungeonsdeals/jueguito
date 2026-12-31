@@ -59,11 +59,16 @@ const MOTES = [
   { x: 246, y: 64, r: 1.1, o: 0.3 },
 ];
 
+interface MedievalBackdropProps {
+  /** Resplandor superior con el color del jugador; si se omite, solo luz de antorcha. */
+  glowColor?: string;
+}
+
 /**
  * Fondo de mazmorra: muro de piedra, luz de antorcha, arco gótico y viñeta.
  * Se dibuja con SVG para que se vea nítido en cualquier tamaño de pantalla.
  */
-export function MedievalBackdrop() {
+export function MedievalBackdrop({ glowColor }: MedievalBackdropProps) {
   return (
     <Svg
       width="100%"
@@ -94,11 +99,27 @@ export function MedievalBackdrop() {
           <Stop offset="0.82" stopColor="#020403" stopOpacity="0.42" />
           <Stop offset="1" stopColor="#020403" stopOpacity="0.86" />
         </RadialGradient>
+        {glowColor ? (
+          <RadialGradient id="dd-player-glow" cx="50%" cy="18%" r="68%">
+            <Stop offset="0" stopColor={glowColor} stopOpacity="0.32" />
+            <Stop offset="0.5" stopColor={glowColor} stopOpacity="0.12" />
+            <Stop offset="1" stopColor={glowColor} stopOpacity="0" />
+          </RadialGradient>
+        ) : null}
       </Defs>
 
       <Rect x="0" y="0" width="390" height="844" fill="url(#dd-bg)" />
       <Rect x="0" y="0" width="390" height="844" fill="url(#dd-warm)" />
       <Rect x="0" y="0" width="390" height="844" fill="url(#dd-green)" />
+      {glowColor ? (
+        <Rect
+          x="0"
+          y="0"
+          width="390"
+          height="844"
+          fill="url(#dd-player-glow)"
+        />
+      ) : null}
 
       {BRICKS.map((brick, index) => (
         <Rect

@@ -1,10 +1,8 @@
 # Dungeon Deals · Contadores de la mazmorra
 
-Aplicación móvil hecha con **Expo SDK 58** y **React Native**, compatible con **Android**, **iPhone** y **Expo Go**. Tiene cuatro contadores medievales —**Vueltas**, **Stops**, **Simpatía** y **Propiedades**— que van del **1 al 20**, con flechas a izquierda y derecha para sumar o restar de uno en uno.
+Aplicación móvil hecha con **Expo SDK 58** y **React Native**, compatible con **Android**, **iPhone** y **Expo Go**. El recorrido empieza eligiendo **jugador (1–5)**, sigue en una **sala principal** con tres botones —**Contadores**, **DLC taroc** y **Jugabilidad**— y reúne en un solo lugar los contadores de la partida, los títulos que dan puntos de victoria, las reglas de las ciudades, las 78 cartas del tarot y la explicación completa del combate.
 
-El título de la barra **Propiedades** es además un **menú desplegable**: al pulsarlo se elige una de las **10 propiedades** de la mazmorra y se abre su ficha con todas sus reglas. Todo el progreso (contadores y propiedad elegida) se guarda localmente en el teléfono.
-
-![Dungeon Deals · pantalla principal](capturas/01-inicio.png)
+![Dungeon Deals · sala principal](capturas/02-sala-principal.png)
 
 ## Probar ahora en tu teléfono
 
@@ -20,7 +18,7 @@ Pasos:
 2. Escanea el QR:
    - **Android:** abre Expo Go → *Scan QR code*.
    - **iPhone:** abre la app Cámara o el escáner de Expo Go.
-3. La app **Dungeon Deals** se cargará dentro de Expo Go. La primera vez verás los cuatro contadores en **1**.
+3. La app **Dungeon Deals** se cargará dentro de Expo Go. La primera vez verás la pantalla para elegir jugador.
 
 > **Importante:** el QR y el enlace del túnel solo funcionan mientras el servidor de esta computadora siga encendido. El túnel es anónimo y cambia si se reinicia el servidor. Si el QR deja de funcionar, ejecuta `iniciar.bat` y escanea el nuevo QR que aparecerá en la terminal.
 
@@ -54,15 +52,120 @@ npx expo start --lan
 
 ## Cómo se usa
 
-- **Cuatro barras:** `VUELTAS` (oro), `STOPS` (ascua), `SIMPATÍA` (violeta) y `PROPIEDADES` (musgo). Cada una tiene su placa, su color y su escudo.
-- **Rango 1–20:** cada flecha suma o resta exactamente 1. Al llegar a 1 la flecha izquierda se desactiva; al llegar a 20 se desactiva la derecha. Debajo de cada contador hay 20 marcas que se encienden según el valor.
-- **Desplegable de propiedades:** el título de la barra `PROPIEDADES` lleva una flecha hacia abajo. Al pulsarlo se abre una lista con las 10 propiedades, su icono, su impuesto y el número de copias cuando corresponde.
-- **Ficha de propiedad:** al tocar una propiedad, el menú se cierra, la barra pasa a mostrar el nombre elegido (por ejemplo `CEMENTERIO` o `PUENTE DE LOS ACERTIJOS`) y se abre una pantalla con su descripción completa: impuesto, copias, explicación y efectos por tirada o por rol (dueño/rivales). Desde ahí se puede **CAMBIAR** de propiedad o **VOLVER** a los contadores.
-- **Propiedad recordada:** la propiedad elegida se conserva al cerrar y volver a abrir la app, y también al pulsar «Reiniciar».
-- **Reinicio seguro:** el botón «Reiniciar» pide confirmación antes de devolver los cuatro contadores a 1.
-- **Estilo medieval:** muro de piedra, arco gótico, antorchas con resplandor animado, escudos con remaches, tipografía gótica y paleta de oro viejo, bronce, piedra, musgo, ascuas y violeta.
-- **Animaciones y respuesta táctil:** el escudo hace un pequeño salto al cambiar el número, la ficha entra con un fundido suave y las pulsaciones tienen vibración háptica en Android e iOS.
-- **Diseño adaptable:** tres tamaños de barra (`regular`, `compact` y `tiny`) según el alto y ancho disponibles, probados desde 360 × 640 sin desbordamiento horizontal.
+### 1 · Elegir jugador
+
+- Pantalla inicial con **5 jugadores** (`JUGADOR 1` a `JUGADOR 5`) y su color: **ORO**, **ASCUA**, **VIOLETA**, **MUSGO** y **MAREA**.
+- Se cambia con las flechas laterales, tocando los discos numerados o deslizando sobre la tarjeta; **ENTRAR A LA MAZMORRA** confirma y abre la sala principal.
+- El jugador elegido se recuerda entre sesiones y tiñe toda la app con su color (placas, bordes, escudos y botones).
+
+### 2 · Sala principal
+
+Tres botones, en este orden:
+
+1. **Contadores** — abre la pantalla de contadores de la partida.
+2. **DLC taroc** — abre las 5 categorías y las 78 cartas del tarot.
+3. **Jugabilidad** — abre las reglas; dentro está **Combate**.
+
+La barra superior muestra el jugador activo y el botón **CAMBIAR**, que vuelve a la selección de jugador. En Android, el botón físico «atrás» recorre el mismo camino: Contadores → Sala, DLC taroc → Sala, Jugabilidad → Sala y Sala → Selección de jugador.
+
+### 3 · Contadores
+
+Seis barras principales, cada una con su placa, su color, su escudo y sus marcas de rango:
+
+| Barra | Rango | Notas |
+| --- | --- | --- |
+| **Vueltas** | 0–15 | Flechas − / +. |
+| **Stops** | 0–5 | Flechas − / +. |
+| **Misiones exitosas** | 0–10 | Incluye dentro **Simpatía** y el desplegable **Ciudades**. |
+| **Propiedades** | 0–15 | El título de la barra siempre dice `PROPIEDADES`; al tocarlo se abre la lista de las 10 propiedades. |
+| **Esbirros derrotados** | 0–10 | Flechas − / +. |
+| **Puntos de victoria** | 0–5 | **Automático**: no tiene flechas; muestra `AUTO` y la fracción `PV / 5`. Sale de los títulos iluminados. |
+
+- Las flechas se desactivan al llegar al mínimo o al máximo y los clics forzados no alteran el valor.
+- Debajo de cada barra hay marcas que se encienden según el valor (las de Puntos de victoria son 5, una por punto).
+
+#### Simpatía y Ciudades (dentro de Misiones exitosas)
+
+- **Simpatía** es un contador interior, con flechas propias, que va de **−5 a 5**; no es una barra principal.
+- **Ciudades** abre un desplegable con las reglas de las propiedades especiales y un resumen de lo que permite la Simpatía actual:
+  1. Son propiedades especiales, que inicialmente no puedes adquirir: primero debes ganar simpatía en la ciudad.
+  2. Dependiendo de la dificultad de la misión, ganarás más o menos simpatía.
+  3. **2 de simpatía:** puedes comprar la ciudad.
+  4. **4 o más de simpatía:** la ciudad es otorgada sin pago.
+- El resumen inferior cambia con el valor: con menos de 2, «Todavía no puedes adquirir la ciudad»; con 2 o 3, «Puedes comprar la ciudad»; con 4 o más, «La ciudad es otorgada sin pago».
+
+#### Propiedades y fichas
+
+- El título de la barra **Propiedades** es un desplegable con las **10 propiedades**, su icono, su impuesto y el número de copias cuando corresponde.
+- Al elegir una se abre su **ficha** con la descripción completa: impuesto, copias, explicación y efectos por tirada o por rol (dueño/rivales). Desde la ficha se puede **CAMBIAR** de propiedad o **VOLVER** a los contadores.
+- El título de la barra nunca cambia: sigue diciendo `PROPIEDADES` aunque haya una propiedad elegida (el menú marca la activa y el texto accesible la nombra).
+- La propiedad elegida se conserva al recargar y también al pulsar «Reiniciar».
+
+#### Puntos de victoria y títulos
+
+El contador de Puntos de victoria (0–5) se abre tocando su título y muestra la **sumatoria de títulos iluminados**: «El juego gana sumando 5 puntos de victoria». Cada jugador puede obtener cada título **1 vez por partida** (no se pueden repetir los títulos). Tocar un título lo ilumina o lo apaga; los iluminados suman sus PV en la barra principal. Si iluminar un título superara los 5 PV, ese título queda bloqueado hasta apagar otro.
+
+| Título | Cómo se consigue | PV |
+| --- | --- | --- |
+| **Magnate** | Adquiere 8 propiedades. | +3 |
+| **100 acres** | Adquiere todos los bosques. | +2 |
+| **Sobreviviente** | Sé el último jugador con vida. | +4 |
+| **Héroe Legendario** | Derrota a un jefe: **+3** en solitario o **+2** en conjunto (2 PV c/u). Las dos opciones son excluyentes. | +3 / +2 |
+| **Conquistador** | Elimina a otro jugador. | +2 |
+| **Aventurero** | Termina con éxito 3 misiones cualesquiera. | +2 |
+| **Cazador de bestias** | Elimina 4 esbirros. | +1 |
+| **Viajero** | Visita cada ciudad del tablero. | +1 |
+| **Explorador** | Pasa por la casilla de salida 4 veces. | +1 |
+| **Contrabandista** | Vende 3 objetos en el mercado negro. | +1 |
+
+Al llegar a 5 PV el desplegable anuncia **¡VICTORIA!**. Los títulos iluminados se guardan y se vuelven a cargar al abrir la app; la barra principal siempre refleja su suma.
+
+#### Modificadores
+
+El botón **Modificadores** (al final de la pantalla de contadores) despliega un panel con **Ataque**, **Defensa** y **Movimiento**, y se vuelve a plegar al tocarlo otra vez. Al abrirse, la pantalla baja sola hasta el panel para dejar los tres contadores a la vista.
+
+- **Ataque** lleva el icono de la **espada**, **Defensa** el del **escudo** y **Movimiento** una **silueta corriendo**.
+- Los tres van de **−8 a 8**, con flechas − / +, su propio color y marcas de rango; se conservan al plegar el panel, al recargar y al cambiar de pantalla.
+
+#### Reiniciar
+
+El botón **Reiniciar** pide confirmación antes de actuar. El diálogo avisa de que **Vueltas, Stops, Misiones exitosas, Simpatía, Propiedades, Esbirros derrotados, Puntos de victoria, Ataque, Defensa y Movimiento** vuelven a 0 y de que se **apagan los títulos de victoria**; el jugador y la propiedad elegida se conservan. Cancelar no cambia nada.
+
+### 4 · DLC taroc
+
+Cinco cuadros seleccionables; cada uno abre su lista de cartas con marca, nombre y efecto:
+
+| Cuadro | Palos | Cartas |
+| --- | --- | --- |
+| **1\* Arcanos Mayores** | 0 a XXI | 22 |
+| **2\* Copas** | As–10, Rey, Caballero, Sota y Reina | 14 |
+| **3\* Bastos** | As–10, Rey, Caballero, Sota y Reina | 14 |
+| **4\* Oros** | As–10, Rey, Caballero, Sota y Reina | 14 |
+| **5\* Espadas** | As–10, Rey, Caballero, Sota y Reina | 14 |
+
+En total **5 palos · 78 cartas**. Los textos de efectos se tomaron tal cual del documento original, con corrección ligera de tildes, mayúsculas y espaciado. La pantalla es de consulta: no modifica contadores. Desde la lista de cartas se vuelve a los cinco cuadros y desde ahí a la sala principal.
+
+### 5 · Jugabilidad → Combate
+
+**Jugabilidad** muestra el tema **1\* Combate**; al tocarlo se abre su descripción completa:
+
+- **Al desarrollar un combate:**
+  1. El jugador que tenga el turno tendrá la ventaja y atacará de primero.
+  2. Si es contra un NPC, un esbirro u otro jugador, el jugador lanza el dado de **PRESICIÓN**: **D12**. Si supera los puntos de defensa del contrincante, lanza daño (de cada personaje). Los hechizos deben superar la defensa mágica del objetivo.
+  3. Si el dado de PRESICIÓN no supera los puntos de defensa, el contrincante accionará su daño directamente.
+  4. Los jugadores tienen en su haber objetos, armas adicionales y hechizos.
+  5. En combate contra jugadores, los objetos, armas y hechizos se pueden usar reemplazando el «ataque». Contra NPC y esbirros, se pueden usar ambos al pasar el dado de PRESICIÓN: **ataque + otro**.
+- **Contra jefes:**
+  - El dado de PRESICIÓN pasa a ser un **D20**. En caso de que entren varios jugadores a la batalla, tomarán turnos según su dado de PRESICIÓN; el jefe también lanzará su dado de PRESICIÓN y se ordenarán por ataques.
+- **Ejemplos:**
+  - **Batalla vs un esbirro (esqueleto):** el caballero lanza el dado de PRESICIÓN → **D12 = 8** frente a una **defensa del esqueleto de 5** → pasa, ataque efectivo. Daño fijo + modificador por esbirro: **3 de daño fijo + D4 = 4 → 7 de daño total**. Vida del esqueleto: 5 → **muere**.
+  - **Batalla vs otro jugador (marqués oscuro):** el caballero lanza el dado de PRESICIÓN → **D12 = 4** frente a una **defensa del marqués oscuro de 6** → no pasa, ataque inefectivo. El marqués contraataca con **4 de daño fijo**; vida del caballero: 15, decide utilizar 1 PArm. **Termina la batalla.**
+
+### Estilo y diseño
+
+- **Estilo medieval:** muro de piedra, arco gótico, antorchas con resplandor animado, escudos con remaches, tipografía gótica y paleta de oro viejo, bronce, piedra, musgo, ascuas, violeta y marea.
+- **Animaciones y respuesta táctil:** el escudo hace un pequeño salto al cambiar el número, las fichas y los desplegables entran con un fundido suave y las pulsaciones tienen vibración háptica en Android e iOS.
+- **Diseño adaptable:** las barras usan tres tamaños (`regular`, `compact` y `tiny`) según el alto y ancho disponibles; probado desde 360 × 640 sin desbordamiento horizontal, con desplazamiento vertical cuando hace falta.
 - **Sin cuentas ni servidores externos:** no hay publicidad, analítica ni conexiones a servicios de terceros.
 
 ## Propiedades incluidas
@@ -86,47 +189,55 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 
 ## Capturas
 
-| Inicio (1 · 1 · 1 · 1) | Contadores en uso |
+| Selección de jugador | Sala principal |
 | --- | --- |
-| ![Inicio](capturas/01-inicio.png) | ![Contadores](capturas/02-contadores.png) |
+| ![Selección de jugador](capturas/01-seleccion-jugador.png) | ![Sala principal](capturas/02-sala-principal.png) |
 
-| Menú desplegable de propiedades | Ficha de Cementerio |
+| Contadores en partida | Títulos de victoria |
 | --- | --- |
-| ![Menú de propiedades](capturas/03-menu-propiedades.png) | ![Ficha de Cementerio](capturas/04-ficha-cementerio.png) |
+| ![Contadores](capturas/03-contadores.png) | ![Títulos de victoria](capturas/04-titulos-victoria.png) |
 
-| Puente de los Acertijos | Montañas |
+| Modificadores desplegados | Ciudades y Simpatía |
 | --- | --- |
-| ![Ficha de Puente de los Acertijos](capturas/05-ficha-puente-de-los-acertijos.png) | ![Ficha de Montañas](capturas/06-ficha-montanas.png) |
+| ![Modificadores](capturas/05-modificadores.png) | ![Ciudades](capturas/06-ciudades.png) |
 
-| Bosques | Confirmar reinicio |
+| Menú de propiedades | Ficha de Cementerio |
 | --- | --- |
-| ![Ficha de Bosques](capturas/07-ficha-bosques.png) | ![Confirmar reinicio](capturas/08-confirmar-reinicio.png) |
+| ![Menú de propiedades](capturas/07-menu-propiedades.png) | ![Ficha de Cementerio](capturas/08-ficha-cementerio.png) |
 
-| Título largo en la barra | Vista compacta (360 × 640) |
+| DLC taroc | Arcanos Mayores |
 | --- | --- |
-| ![Título largo](capturas/09-inicio-titulo-largo.png) | ![Vista compacta](capturas/10-compacto-360x640.png) |
+| ![DLC taroc](capturas/09-dlc-taroc.png) | ![Arcanos Mayores](capturas/10-tarot-arcanos.png) |
 
-| Menú en vista compacta | Ficha de Bosques en vista compacta |
+| Copas | Jugabilidad |
 | --- | --- |
-| ![Menú compacto](capturas/11-menu-compacto-360x640.png) | ![Ficha de Bosques compacta](capturas/12-ficha-bosques-360x640.png) |
+| ![Copas](capturas/11-tarot-copas.png) | ![Jugabilidad](capturas/12-jugabilidad.png) |
 
-| Montañas en 360 × 640 | iPhone SE (375 × 667) |
+| Combate | Ejemplos de combate |
 | --- | --- |
-| ![Ficha de Montañas compacta](capturas/13-ficha-montanas-360x640.png) | ![Vista 375 × 667](capturas/14-375x667.png) |
+| ![Combate](capturas/13-combate.png) | ![Ejemplos de combate](capturas/14-combate-ejemplos.png) |
 
-| Ficha de Granja en 390 × 780 |
+| Confirmar reinicio | Vista compacta 360 × 640 |
+| --- | --- |
+| ![Confirmar reinicio](capturas/15-confirmar-reinicio.png) | ![Vista compacta](capturas/16-compacto-360x640.png) |
+
+| Modificadores en 360 × 640 |
 | --- |
-| ![Ficha de Granja en 390 × 780](capturas/15-ficha-granja-390x780.png) |
+| ![Modificadores compactos](capturas/17-modificadores-360x640.png) |
 
 ## Detalles técnicos
 
 - **Expo SDK 58** (`~58.1.5`), React Native `0.88.2`, React `19.3.0`, TypeScript estricto.
 - 100 % compatible con **Expo Go** (no requiere desarrollo nativo ni prebuild).
 - Persistencia con `@react-native-async-storage/async-storage`:
-  - `@dungeon-deals/counters/v1`: los cuatro contadores.
-  - `@dungeon-deals/property/v1`: la propiedad seleccionada en la barra de Propiedades.
-- Navegación entre contadores y ficha mediante estado de React (sin librerías de navegación). En Android, el botón físico «atrás» vuelve de la ficha a los contadores.
-- Animaciones con la API `Animated` de React Native; háptica con `expo-haptics`; degradados con `expo-linear-gradient`; iconos, ornamentos y los 10 glifos de propiedades con `react-native-svg`.
+  - `@dungeon-deals/counters/v3`: `vueltas`, `stops`, `misiones`, `simpatia`, `propiedades`, `esbirros`, `puntos_victoria`, `ataque`, `defensa` y `movimiento`.
+  - `@dungeon-deals/victory/v1`: los títulos iluminados y la variante elegida de Héroe Legendario.
+  - `@dungeon-deals/property/v1`: la propiedad seleccionada.
+  - `@dungeon-deals/player/v1`: el jugador activo.
+  - **Migración desde v2:** si solo existen datos de `@dungeon-deals/counters/v2`, se cargan `simpatia` como Simpatía interior, `espada` → `ataque`, `escudo` → `defensa` y `flecha` → `movimiento`; el resto de contadores nuevos empieza en 0.
+- Navegación con estado de React (sin librerías de navegación): `player | hub | counters | property | tarot | gameplay`, con `tarotCategory`, `combatOpen`, `modifiersOpen`, `menuVisible` y `resetVisible`. En Android, el botón físico «atrás» sigue la jerarquía de pantallas y cierra los modales abiertos.
+- Los puntos de victoria nunca se editan a mano: se calculan como la suma de los títulos iluminados, con tope de 5 PV. Al cargar datos guardados se sanean títulos y variantes y se resincroniza el contador.
+- Animaciones con la API `Animated` de React Native; háptica con `expo-haptics`; degradados con `expo-linear-gradient`; iconos, ornamentos, glifos de propiedades y los modificadores con `react-native-svg`.
 - Tipografías incluidas en el bundle: **Grenze Gotisch** (título y nombres de propiedad), **Cinzel** (etiquetas y textos) y **Cinzel Decorative** (números).
 - Icono, splash, icono adaptativo de Android, icono monocromo y favicon propios, generados en `assets/` con `sharp` y `opentype.js` a partir de un escudo con el número 20.
 - Fondo de mazmorra dibujado con SVG (ladrillos, arco, luces y viñeta) para que se vea nítido en cualquier densidad de pantalla.
@@ -135,7 +246,7 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 
 ```text
 .
-├── App.tsx                         # Raíz: fuentes, estado, persistencia, inicio, ficha y menú
+├── App.tsx                         # Raíz: fuentes, estado, hidratación, autoguardado, rutas y «atrás» de Android
 ├── app.json                        # Configuración de Expo (nombre, iconos, splash, plugins)
 ├── index.ts                        # Registro del componente raíz
 ├── iniciar.bat                     # Arranque fácil con túnel para Expo Go
@@ -146,19 +257,33 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 │   └── generate-icons.mjs          # Generación de iconos de marca con sharp + opentype.js
 ├── src/
 │   ├── components/
-│   │   ├── CounterCard.tsx         # Barra-contador: placa, flechas, escudo, número y 20 marcas
+│   │   ├── CitiesDialog.tsx        # Desplegable «Ciudades» con reglas y Simpatía actual
+│   │   ├── CounterCard.tsx         # Barra-contador (manual o automática) con escudo, número y marcas
+│   │   ├── CountersScreen.tsx      # Pantalla de contadores, Simpatía, PV y Modificadores
+│   │   ├── GameplayScreen.tsx      # «Jugabilidad» y descripción completa de «Combate»
+│   │   ├── HubScreen.tsx           # Sala principal con los tres botones
 │   │   ├── MedievalBackdrop.tsx    # Fondo SVG: muro de piedra, arco, luz y viñeta
+│   │   ├── PlayerBar.tsx           # Barra del jugador activo con «CAMBIAR»
+│   │   ├── PlayerCrest.tsx         # Escudo del jugador
+│   │   ├── PlayerSelectScreen.tsx  # Selección de jugador 1–5
 │   │   ├── PropertyGlyph.tsx       # Glifos SVG de las 10 propiedades
 │   │   ├── PropertyMenu.tsx        # Menú desplegable modal de propiedades
 │   │   ├── PropertyScreen.tsx      # Ficha de reglas de una propiedad
 │   │   ├── ResetDialog.tsx         # Modal de confirmación para reiniciar
-│   │   └── Torch.tsx               # Antorcha SVG con resplandor animado
+│   │   ├── ScreenTopBar.tsx        # Barra superior de las pantallas interiores
+│   │   ├── StatCounterCard.tsx     # Tarjeta de Ataque, Defensa o Movimiento (−8 a 8)
+│   │   ├── TarotScreen.tsx         # «DLC taroc»: categorías y listas de cartas
+│   │   ├── Torch.tsx               # Antorcha SVG con resplandor animado
+│   │   └── VictoryMenu.tsx         # «Puntos de victoria»: títulos iluminables
 │   ├── accents.ts                  # Paletas de color (oro, ascua, violeta, musgo, marea, piedra)
-│   ├── counters.ts                 # Configuración de las 4 barras y límites 1–20
+│   ├── counters.ts                 # Barras, Simpatía, Modificadores y límites
+│   ├── players.ts                  # Jugadores 1–5 y sus colores
 │   ├── properties.ts               # Las 10 propiedades, su impuesto, copias, glifos y reglas
-│   ├── storage.ts                  # Carga/guardado en AsyncStorage
+│   ├── storage.ts                  # Carga/guardado en AsyncStorage y migración v2 → v3
+│   ├── tarot.ts                    # 5 palos y las 78 cartas del tarot
 │   ├── theme.ts                    # Colores y fuentes
-│   └── types.ts                    # Tipos compartidos
+│   ├── types.ts                    # Tipos compartidos
+│   └── victory.ts                  # Títulos de victoria, puntos, tope de 5 y saneado
 ├── assets/                         # Iconos, splash y favicon
 └── package.json
 ```
@@ -180,25 +305,27 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 ## Verificación realizada
 
 - `npx tsc --noEmit`: sin errores.
-- `npx expo-doctor`: 19/20 comprobaciones superadas. El único aviso indica que no puede confirmar con Git que `.expo/` esté ignorado porque Git no está instalado en este entorno; `.expo/` sí figura en `.gitignore`.
-- `npx expo export --platform android` y `--platform ios`: bundles de producción generados correctamente.
-- Prueba funcional automatizada con Chrome móvil (Playwright), **164 comprobaciones superadas**, en 390 × 844, 360 × 640, 375 × 667 y 390 × 780:
-  - Las cuatro barras y sus títulos visibles, sin desbordamiento horizontal.
-  - Flechas desactivadas en 1 y en 20; los clics forzados no alteran el valor.
-  - Sumas y restas de 1 en 1; paso por 3, 6, 19 y 20; Simpatía llega a 20 y baja a 19.
-  - Apertura del menú desplegable con las 10 propiedades en orden; selección con marca de propiedad activa; cierre con la X y tocando fuera.
-  - Recorrido por las 10 fichas: título, impuesto, copias y textos de cada descripción; la ficha siempre se abre desde arriba (incluida Montañas, que necesita desplazamiento) y sin desbordamiento horizontal.
-  - La barra de Propiedades muestra el nombre elegido, incluido el título más largo (`PUENTE DE LOS ACERTIJOS`), sin recortes.
-  - Persistencia de los cuatro contadores y de la propiedad elegida tras recargar.
-  - Diálogo de reinicio: cancelar conserva los valores; confirmar devuelve los cuatro contadores a 1, conserva la propiedad elegida y el reinicio persiste.
-  - Vistas compactas 360 × 640, 375 × 667 y 390 × 780 con el pie visible, el menú dentro de la pantalla y las fichas sin desbordamiento.
-  - Cero errores y cero advertencias de consola.
-- QR generado con corrección de errores alta y verificado con decodificador: coincide exactamente con el enlace del túnel activo.
-- Manifiesto y bundle de Android e iOS descargados a través del túnel: respuesta 200 con la app **Dungeon Deals** y runtime `exposdk:58.0.0`.
+- `npx expo-doctor`: 19/20 comprobaciones superadas. El único aviso indica que no puede confirmar que `.expo/` esté ignorado por Git (la carpeta de trabajo no es un repositorio Git); `.expo/` sí figura en `.gitignore`.
+- `npx expo export --platform android`, `--platform ios` y `--platform web`: bundles de producción generados correctamente.
+- Prueba funcional automatizada con Chrome móvil (Playwright), **405 comprobaciones superadas y 0 fallos**, en 390 × 844, 360 × 640, 375 × 667, 390 × 780 y 1280 × 800:
+  - **Flujo:** selección → sala principal → Contadores / DLC taroc / Jugabilidad; «CAMBIAR» vuelve a la selección; cada pantalla regresa a su padre y el jugador y su color se mantienen.
+  - **Contadores:** las 6 barras con títulos correctos; rangos Vueltas 0–15, Stops 0–5, Misiones exitosas 0–10, Propiedades 0–15, Esbirros derrotados 0–10, con flechas bloqueadas en mínimo y máximo y clics forzados sin efecto.
+  - **Simpatía:** rango −5 a 5 con bloqueo en ambos extremos, sin alterar Misiones exitosas; el desplegable Ciudades muestra las 4 reglas y el estado correcto para cada valor (menos de 2, 2–3 y 4 o más).
+  - **Puntos de victoria:** introducción, regla de una vez por partida, los 10 títulos con su descripción y PV, 10 tarjetas + 2 variantes de Héroe Legendario; iluminar, apagar, cambiar de variante sin acumular, bloqueo al superar 5, anuncio de ¡VICTORIA! y suma reflejada en la barra principal.
+  - **Propiedades:** el título de la barra permanece fijo en `PROPIEDADES`; el menú lista las 10 propiedades, la selección abre su ficha, «CAMBIAR» recuerda la activa y «VOLVER» regresa a Contadores.
+  - **Modificadores:** ocultos al inicio; el botón despliega Ataque (espada), Defensa (escudo) y Movimiento (silueta corriendo), con rangos −8 a 8, bloqueo en los extremos, plegado/desplegado con conservación de valores y auto-desplazamiento hasta el panel.
+  - **DLC taroc:** los 5 cuadros en orden (1\* a 5\*), 22 + 14 + 14 + 14 + 14 = 78 cartas, texto exacto de marca, nombre y efecto de cada carta, y navegación de vuelta.
+  - **Jugabilidad → Combate:** reglas de combate, bloque contra jefes, ejemplos del esqueleto y del marqués oscuro, y vuelta a Jugabilidad y a la sala.
+  - **Persistencia, migración y reinicio:** recarga con todos los contadores, Simpatía, modificadores, títulos y propiedad; migración desde `counters/v2` (incluida `flecha` → `movimiento`); cancelar reinicio no cambia nada; confirmar deja todo en 0, apaga los títulos, conserva jugador y propiedad, y persiste.
+  - **Vistas:** sin desbordamiento horizontal en las cuatro pantallas principales y en todos los tamaños; diálogos de Ciudades y Títulos dentro de la pantalla; panel de Modificadores visible tras desplegarse incluso en 360 × 640.
+  - **Cero errores de consola** en todo el recorrido.
+- QR regenerado con corrección de errores alta y verificado con decodificador: coincide exactamente con el enlace del túnel activo.
+- Manifiestos y bundles de Android e iOS descargados a través del túnel: respuesta 200 con la app **Dungeon Deals**, runtime `exposdk:58.0.0` y los identificadores de las pantallas nuevas (`hub-screen`, `counters-screen`, `tarot-screen`, `gameplay-screen`, `combat-detail`, `cities-dialog`, `victory-menu`…).
 
 ## Notas
 
-- Los valores siempre se mantienen entre 1 y 20, incluso si se manipula el almacenamiento local.
-- El botón «Reiniciar» solo actúa tras confirmar en el diálogo y no borra la propiedad seleccionada.
+- Los valores siempre se mantienen dentro de su rango (0–15, 0–5, 0–10, −5–5, −8–8) incluso si se manipula el almacenamiento local; Puntos de victoria se recalcula desde los títulos y nunca supera 5.
+- El botón «Reiniciar» solo actúa tras confirmar en el diálogo y no borra al jugador ni la propiedad seleccionada.
+- Los títulos de victoria se pueden desmarcar en cualquier momento; al reiniciar se apagan todos.
 - Para borrar todos los datos locales basta con eliminar los datos de Expo Go o desinstalarla.
 - La prueba funcional se hizo en la vista web móvil y mediante exportación de los bundles nativos; no había un dispositivo físico conectado a este entorno.

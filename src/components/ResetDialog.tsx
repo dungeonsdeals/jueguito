@@ -29,7 +29,7 @@ function Rule({ flip = false }: { flip?: boolean }) {
   );
 }
 
-/** Confirmación antes de devolver los cuatro contadores a 1. */
+/** Confirmación antes de devolver todos los contadores y títulos a 0. */
 export function ResetDialog({ visible, onCancel, onConfirm }: ResetDialogProps) {
   return (
     <Modal
@@ -77,8 +77,10 @@ export function ResetDialog({ visible, onCancel, onConfirm }: ResetDialogProps) 
           <Text style={styles.eyebrow}>CONFIRMAR ACCIÓN</Text>
           <Text style={styles.title}>¿Reiniciar contadores?</Text>
           <Text style={styles.body}>
-            Vueltas, Stops, Simpatía y Propiedades volverán a 1. La propiedad
-            elegida se conserva.
+            Vueltas, Stops, Misiones exitosas, Simpatía, Propiedades, Esbirros
+            derrotados, Puntos de victoria, Ataque, Defensa y Movimiento
+            volverán a 0, y se apagarán los títulos de victoria. El jugador y
+            la propiedad elegida se conservan.
           </Text>
 
           <View style={styles.actions}>
@@ -99,7 +101,7 @@ export function ResetDialog({ visible, onCancel, onConfirm }: ResetDialogProps) 
             <Pressable
               onPress={onConfirm}
               accessibilityRole="button"
-              accessibilityLabel="Confirmar y reiniciar los contadores a 1"
+              accessibilityLabel="Confirmar y reiniciar los contadores a 0"
               testID="reset-confirm"
               style={({ pressed }) => [
                 styles.button,

@@ -17,6 +17,24 @@ export const colors = {
   white: '#FFFFFF',
 };
 
+/** Convierte un color #RRGGBB en rgba() con la transparencia indicada. */
+export function withAlpha(hex: string, alpha: number): string {
+  const clean = hex.replace('#', '');
+  const full =
+    clean.length === 3
+      ? clean
+          .split('')
+          .map((char) => char + char)
+          .join('')
+      : clean;
+  const value = Number.parseInt(full, 16);
+  if (!Number.isFinite(value)) return `rgba(0, 0, 0, ${alpha})`;
+  const red = (value >> 16) & 255;
+  const green = (value >> 8) & 255;
+  const blue = value & 255;
+  return `rgba(${red}, ${green}, ${blue}, ${alpha})`;
+}
+
 export const fonts = {
   display: 'GrenzeGotisch_800ExtraBold',
   label: 'Cinzel_700Bold',

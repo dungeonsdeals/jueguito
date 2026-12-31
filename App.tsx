@@ -11,79 +11,62 @@ import {
   ActivityIndicator,
   BackHandler,
   Platform,
-  Pressable,
-  ScrollView,
   StyleSheet,
   Text,
   useWindowDimensions,
   View,
 } from 'react-native';
-import {
-  SafeAreaProvider,
-  SafeAreaView,
-  useSafeAreaInsets,
-} from 'react-native-safe-area-context';
-import Svg, { Path } from 'react-native-svg';
+import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
-import { CounterCard } from './src/components/CounterCard';
+import { CountersScreen } from './src/components/CountersScreen';
+import { GameplayScreen } from './src/components/GameplayScreen';
+import { HubScreen } from './src/components/HubScreen';
 import { MedievalBackdrop } from './src/components/MedievalBackdrop';
+import { PlayerSelectScreen } from './src/components/PlayerSelectScreen';
 import { PropertyMenu } from './src/components/PropertyMenu';
 import { PropertyScreen } from './src/components/PropertyScreen';
 import { ResetDialog } from './src/components/ResetDialog';
-import { Torch } from './src/components/Torch';
+import { TarotScreen } from './src/components/TarotScreen';
 import {
   clampCounter,
-  COUNTERS,
+  getCounterRange,
   INITIAL_COUNTERS,
-  MAX_COUNTER,
-  MIN_COUNTER,
 } from './src/counters';
 import { getProperty, type PropertyId } from './src/properties';
 import {
   loadCounters,
+  loadPlayer,
   loadSelectedProperty,
+  loadVictorySelection,
   saveCounters,
+  savePlayer,
   saveSelectedProperty,
+  saveVictorySelection,
 } from './src/storage';
+import type { TarotCategoryId } from './src/tarot';
 import { colors, fonts } from './src/theme';
-import type { CardSize, CounterKey, CounterValues } from './src/types';
+import type {
+  CardSize,
+  CounterKey,
+  CounterValues,
+  PlayerNumber,
+} from './src/types';
+import {
+  getVictoryPoints,
+  toggleVictoryChoice,
+  type VictoryChoiceId,
+  type VictorySelection,
+  type VictoryTitleId,
+} from './src/victory';
 
-function Diamond({ size, color }: { size: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
-    </Svg>
-  );
-}
+type Screen =
+  | 'player'
+  | 'hub'
+  | 'counters'
+  | 'property'
+  | 'tarot'
+  | 'gameplay';
 
-function ResetIcon({ size = 12, color = colors.gold }: { size?: number; color?: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 16 16">
-      <Path
-        d="M13.2 6.4A5.6 5.6 0 1 0 13.5 9.8"
-        fill="none"
-        stroke={color}
-        strokeWidth="1.7"
-        strokeLinecap="round"
-      />
-      <Path
-        d="M13.8 2.7V6.7H9.8"
-        fill="none"
-        stroke={color}
-        strokeWidth="1.7"
-        strokeLinecap="round"
-        strokeLinejoin="round"
-      />
-    </Svg>
-  );
-}
-
-/**
- * En web, el Modal devuelve el foco al botón que lo abrió al cerrarse. Si la
- * ficha nueva es más alta que la pantalla, el navegador desplaza la ficha
- * hasta ese botón (al fondo) y se pierde el principio de la descripción.
- * Quitamos el foco antes de abrir el menú para que eso no ocurra.
- */
 function blurActiveElementOnWeb() {
   if (Platform.OS !== 'web') return;
   const doc = (
@@ -123,38 +106,54 @@ function LoadingScreen() {
 function DungeonDealsApp() {
   const [hydrated, setHydrated] = useState(false);
   const [values, setValues] = useState<CounterValues>({ ...INITIAL_COUNTERS });
+  const [player, setPlayer] = useState<PlayerNumber>(1);
   const [selectedId, setSelectedId] = useState<PropertyId | null>(null);
-  const [screen, setScreen] = useState<'home' | 'property'>('home');
+  const [victorySelection, setVictorySelection] = useState<VictorySelection>({});
+  // La app siempre abre primero en la selección de jugador.
+  const [screen, setScreen] = useState<Screen>('player');
+  const [tarotCategory, setTarotCategory] = useState<TarotCategoryId | null>(null);
+  const [combatOpen, setCombatOpen] = useState(false);
+  const [modifiersOpen, setModifiersOpen] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const [resetVisible, setResetVisible] = useState(false);
   const valuesRef = useRef<CounterValues>({ ...INITIAL_COUNTERS });
+  const victoryRef = useRef<VictorySelection>({});
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
   // Tamaño de las barras según el alto realmente disponible (descontando las
-  // zonas seguras del teléfono) para que las cuatro quepan sin apretarse.
+  // zonas seguras del teléfono). Con seis barras principales se favorece un
+  // tamaño compacto para que la pantalla de contadores no quede apretada.
   const usableHeight = height - insets.top - insets.bottom;
   const size: CardSize =
-    usableHeight < 700 || width < 340
+    usableHeight < 720 || width < 350
       ? 'tiny'
-      : usableHeight < 820 || width < 372
+      : usableHeight < 880 || width < 392
         ? 'compact'
         : 'regular';
-  const compact = size !== 'regular';
-  const tiny = size === 'tiny';
 
-  // Carga inicial de contadores y propiedad seleccionada.
+  // Carga inicial de contadores, jugador, propiedad y títulos de victoria.
   useEffect(() => {
     let cancelled = false;
-    Promise.all([loadCounters(), loadSelectedProperty()]).then(
-      ([storedCounters, storedProperty]) => {
-        if (cancelled) return;
-        valuesRef.current = storedCounters;
-        setValues(storedCounters);
-        setSelectedId(storedProperty);
-        setHydrated(true);
-      },
-    );
+    Promise.all([
+      loadCounters(),
+      loadSelectedProperty(),
+      loadPlayer(),
+      loadVictorySelection(),
+    ]).then(([storedCounters, storedProperty, storedPlayer, storedVictory]) => {
+      if (cancelled) return;
+      const synced: CounterValues = {
+        ...storedCounters,
+        puntos_victoria: getVictoryPoints(storedVictory),
+      };
+      valuesRef.current = synced;
+      victoryRef.current = storedVictory;
+      setValues(synced);
+      setVictorySelection(storedVictory);
+      setSelectedId(storedProperty);
+      setPlayer(storedPlayer);
+      setHydrated(true);
+    });
     return () => {
       cancelled = true;
     };
@@ -171,26 +170,154 @@ function DungeonDealsApp() {
     void saveSelectedProperty(selectedId);
   }, [selectedId, hydrated]);
 
-  // Botón físico «atrás» de Android: desde la descripción vuelve a los contadores.
   useEffect(() => {
-    if (Platform.OS !== 'android' || screen !== 'property') return;
+    if (!hydrated) return;
+    void savePlayer(player);
+  }, [player, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    void saveVictorySelection(victorySelection);
+  }, [victorySelection, hydrated]);
+
+  // Botón físico «atrás» de Android: cada pantalla vuelve a su origen.
+  useEffect(() => {
+    if (Platform.OS !== 'android' || screen === 'player') return;
     const subscription = BackHandler.addEventListener('hardwareBackPress', () => {
-      setMenuVisible(false);
-      setScreen('home');
-      return true;
+      if (screen === 'property') {
+        setMenuVisible(false);
+        setScreen('counters');
+        return true;
+      }
+      if (screen === 'counters') {
+        setMenuVisible(false);
+        setScreen('hub');
+        return true;
+      }
+      if (screen === 'tarot') {
+        if (tarotCategory !== null) setTarotCategory(null);
+        else setScreen('hub');
+        return true;
+      }
+      if (screen === 'gameplay') {
+        if (combatOpen) setCombatOpen(false);
+        else setScreen('hub');
+        return true;
+      }
+      if (screen === 'hub') {
+        setScreen('player');
+        return true;
+      }
+      return false;
     });
     return () => subscription.remove();
-  }, [screen]);
+  }, [screen, tarotCategory, combatOpen]);
 
   const handleChange = useCallback((key: CounterKey, requestedValue: number) => {
     const previous = valuesRef.current[key];
-    const next = clampCounter(requestedValue);
+    const next = clampCounter(key, requestedValue);
     if (next === previous) return;
 
     const updated = { ...valuesRef.current, [key]: next };
     valuesRef.current = updated;
     setValues(updated);
-    playHaptic(next === MIN_COUNTER || next === MAX_COUNTER ? 'edge' : 'tick');
+    const range = getCounterRange(key);
+    playHaptic(next === range.min || next === range.max ? 'edge' : 'tick');
+  }, []);
+
+  const handleToggleVictory = useCallback(
+    (titleId: VictoryTitleId, choiceId: VictoryChoiceId) => {
+      const current = victoryRef.current;
+      const nextSelection = toggleVictoryChoice(current, titleId, choiceId);
+      if (nextSelection === current) {
+        playHaptic('edge');
+        return;
+      }
+      const nextPoints = getVictoryPoints(nextSelection);
+      if (nextPoints === getVictoryPoints(current)) {
+        playHaptic('tick');
+      } else {
+        playHaptic(nextPoints >= 5 || nextPoints === 0 ? 'edge' : 'tick');
+      }
+      victoryRef.current = nextSelection;
+      setVictorySelection(nextSelection);
+      const updated: CounterValues = {
+        ...valuesRef.current,
+        puntos_victoria: nextPoints,
+      };
+      valuesRef.current = updated;
+      setValues(updated);
+    },
+    [],
+  );
+
+  const handleChangePlayer = useCallback((next: PlayerNumber) => {
+    setPlayer((current) => {
+      if (current === next) return current;
+      playHaptic('tick');
+      return next;
+    });
+  }, []);
+
+  const confirmPlayer = useCallback(() => {
+    setMenuVisible(false);
+    setScreen('hub');
+    playHaptic('tick');
+  }, []);
+
+  const goPlayerSelect = useCallback(() => {
+    setMenuVisible(false);
+    setScreen('player');
+    playHaptic('tick');
+  }, []);
+
+  const goHub = useCallback(() => {
+    setMenuVisible(false);
+    setScreen('hub');
+    playHaptic('tick');
+  }, []);
+
+  const openCounters = useCallback(() => {
+    setMenuVisible(false);
+    setScreen('counters');
+    playHaptic('tick');
+  }, []);
+
+  const openTarot = useCallback(() => {
+    setTarotCategory(null);
+    setScreen('tarot');
+    playHaptic('tick');
+  }, []);
+
+  const selectTarotCategory = useCallback((id: TarotCategoryId) => {
+    setTarotCategory(id);
+    playHaptic('tick');
+  }, []);
+
+  const backToTarotCategories = useCallback(() => {
+    setTarotCategory(null);
+    playHaptic('tick');
+  }, []);
+
+  const openGameplay = useCallback(() => {
+    setCombatOpen(false);
+    setScreen('gameplay');
+    playHaptic('tick');
+  }, []);
+
+  const openCombat = useCallback(() => {
+    setCombatOpen(true);
+    playHaptic('tick');
+  }, []);
+
+  const closeCombat = useCallback(() => {
+    setCombatOpen(false);
+    playHaptic('tick');
+  }, []);
+
+  const toggleModifiers = useCallback(() => {
+    playHaptic('tick');
+    setModifiersOpen((open) => !open);
   }, []);
 
   const openReset = useCallback(() => {
@@ -205,7 +332,9 @@ function DungeonDealsApp() {
   const confirmReset = useCallback(() => {
     const reset: CounterValues = { ...INITIAL_COUNTERS };
     valuesRef.current = reset;
+    victoryRef.current = {};
     setValues(reset);
+    setVictorySelection({});
     setResetVisible(false);
     playHaptic('reset');
   }, []);
@@ -227,14 +356,13 @@ function DungeonDealsApp() {
     playHaptic('tick');
   }, []);
 
-  const goHome = useCallback(() => {
+  const goCountersFromProperty = useCallback(() => {
     setMenuVisible(false);
-    setScreen('home');
+    setScreen('counters');
     playHaptic('tick');
   }, []);
 
   const selectedProperty = getProperty(selectedId);
-  const showingProperty = screen === 'property' && selectedProperty !== null;
 
   if (!hydrated) {
     return <LoadingScreen />;
@@ -244,174 +372,58 @@ function DungeonDealsApp() {
     <View style={styles.root}>
       <StatusBar style="light" />
 
-      {showingProperty && selectedProperty ? (
+      {screen === 'player' ? (
+        <PlayerSelectScreen
+          player={player}
+          onChangePlayer={handleChangePlayer}
+          onConfirm={confirmPlayer}
+        />
+      ) : screen === 'hub' ? (
+        <HubScreen
+          player={player}
+          size={size}
+          onOpenCounters={openCounters}
+          onOpenTarot={openTarot}
+          onOpenGameplay={openGameplay}
+          onChangePlayer={goPlayerSelect}
+        />
+      ) : screen === 'property' && selectedProperty ? (
         <PropertyScreen
           property={selectedProperty}
-          onBack={goHome}
+          onBack={goCountersFromProperty}
           onChangeProperty={openMenu}
         />
+      ) : screen === 'tarot' ? (
+        <TarotScreen
+          category={tarotCategory}
+          onSelectCategory={selectTarotCategory}
+          onBackToCategories={backToTarotCategories}
+          onBackToHub={goHub}
+        />
+      ) : screen === 'gameplay' ? (
+        <GameplayScreen
+          combatOpen={combatOpen}
+          onOpenCombat={openCombat}
+          onCloseCombat={closeCombat}
+          onBackToHub={goHub}
+        />
       ) : (
-        <>
-          <MedievalBackdrop />
-
-          <SafeAreaView style={styles.safe} edges={['top', 'bottom']}>
-            <ScrollView
-              style={styles.scroll}
-              contentContainerStyle={styles.scrollContent}
-              showsVerticalScrollIndicator={false}
-              bounces={false}
-              overScrollMode="never"
-            >
-              <View
-                style={[
-                  styles.page,
-                  compact && styles.pageCompact,
-                  tiny && styles.pageTiny,
-                ]}
-              >
-                <View style={styles.header}>
-                  <View style={styles.titleRow}>
-                    <Torch idPrefix="torch-left" size={size} />
-                    <View
-                      style={styles.titleBlock}
-                      accessibilityRole="header"
-                      accessibilityLabel="Dungeon Deals"
-                    >
-                      <Text
-                        style={[
-                          styles.titleTop,
-                          compact && styles.titleTopCompact,
-                          tiny && styles.titleTopTiny,
-                        ]}
-                        maxFontSizeMultiplier={1.15}
-                        numberOfLines={1}
-                      >
-                        DUNGEON
-                      </Text>
-                      <Text
-                        style={[
-                          styles.titleBottom,
-                          compact && styles.titleBottomCompact,
-                          tiny && styles.titleBottomTiny,
-                        ]}
-                        maxFontSizeMultiplier={1.15}
-                        numberOfLines={1}
-                      >
-                        DEALS
-                      </Text>
-                    </View>
-                    <Torch idPrefix="torch-right" size={size} />
-                  </View>
-
-                  <View
-                    style={[
-                      styles.subtitleRow,
-                      compact && styles.subtitleRowCompact,
-                      tiny && styles.subtitleRowTiny,
-                    ]}
-                  >
-                    <View style={styles.subtitleRule} />
-                    <Diamond size={compact ? 5 : 6} color={colors.goldDeep} />
-                    <Text
-                      style={[
-                        styles.subtitle,
-                        compact && styles.subtitleCompact,
-                        tiny && styles.subtitleTiny,
-                      ]}
-                      numberOfLines={1}
-                      maxFontSizeMultiplier={1.2}
-                    >
-                      EL CONTADOR DE LA MAZMORRA
-                    </Text>
-                    <Diamond size={compact ? 5 : 6} color={colors.goldDeep} />
-                    <View style={styles.subtitleRule} />
-                  </View>
-                </View>
-
-                <View
-                  style={[
-                    styles.counters,
-                    compact && styles.countersCompact,
-                    tiny && styles.countersTiny,
-                  ]}
-                >
-                  {COUNTERS.map((config) => {
-                    const isProperties = config.key === 'propiedades';
-                    return (
-                      <CounterCard
-                        key={config.key}
-                        config={config}
-                        value={values[config.key]}
-                        onChange={(next) => handleChange(config.key, next)}
-                        size={size}
-                        title={
-                          isProperties && selectedProperty
-                            ? selectedProperty.name
-                            : undefined
-                        }
-                        onTitlePress={isProperties ? openMenu : undefined}
-                        titleOpen={isProperties && menuVisible}
-                        titleAccessibilityLabel={
-                          isProperties
-                            ? selectedProperty
-                              ? `Propiedad ${selectedProperty.name}. Abrir lista de propiedades`
-                              : 'Abrir lista de propiedades'
-                            : undefined
-                        }
-                      />
-                    );
-                  })}
-                </View>
-
-                <View
-                  style={[
-                    styles.footer,
-                    compact && styles.footerCompact,
-                    tiny && styles.footerTiny,
-                  ]}
-                >
-                  <View style={styles.footerStatus}>
-                    <View style={styles.savedDot} />
-                    <Text
-                      style={[
-                        styles.footerText,
-                        compact && styles.footerTextCompact,
-                        tiny && styles.footerTextTiny,
-                      ]}
-                      numberOfLines={1}
-                    >
-                      GUARDADO EN TU DISPOSITIVO
-                    </Text>
-                  </View>
-                  <View style={styles.footerDivider} />
-                  <Pressable
-                    onPress={openReset}
-                    accessibilityRole="button"
-                    accessibilityLabel="Reiniciar los cuatro contadores a 1"
-                    testID="open-reset"
-                    hitSlop={10}
-                    style={({ pressed }) => [
-                      styles.resetButton,
-                      tiny && styles.resetButtonTiny,
-                      pressed && styles.resetPressed,
-                    ]}
-                  >
-                    <ResetIcon size={tiny ? 11 : 12} />
-                    <Text
-                      style={[
-                        styles.resetText,
-                        compact && styles.footerTextCompact,
-                        tiny && styles.footerTextTiny,
-                      ]}
-                    >
-                      REINICIAR
-                    </Text>
-                  </Pressable>
-                </View>
-              </View>
-            </ScrollView>
-          </SafeAreaView>
-        </>
+        <CountersScreen
+          player={player}
+          values={values}
+          size={size}
+          selectedProperty={selectedProperty}
+          propertyMenuOpen={menuVisible}
+          modifiersOpen={modifiersOpen}
+          victorySelection={victorySelection}
+          onToggleModifiers={toggleModifiers}
+          onChange={handleChange}
+          onOpenPropertyMenu={openMenu}
+          onPlayerChange={goPlayerSelect}
+          onBack={goHub}
+          onReset={openReset}
+          onToggleVictory={handleToggleVictory}
+        />
       )}
 
       <PropertyMenu
@@ -459,226 +471,6 @@ const styles = StyleSheet.create({
   root: {
     flex: 1,
     backgroundColor: colors.background,
-  },
-  safe: {
-    flex: 1,
-  },
-  scroll: {
-    flex: 1,
-  },
-  scrollContent: {
-    flexGrow: 1,
-    alignItems: 'center',
-  },
-  page: {
-    flexGrow: 1,
-    width: '100%',
-    maxWidth: 460,
-    paddingHorizontal: 18,
-    paddingTop: 4,
-    paddingBottom: 3,
-    justifyContent: 'space-between',
-  },
-  pageCompact: {
-    paddingHorizontal: 16,
-    paddingTop: 2,
-    paddingBottom: 2,
-  },
-  pageTiny: {
-    paddingHorizontal: 14,
-    paddingTop: 2,
-    paddingBottom: 2,
-  },
-  header: {
-    alignItems: 'center',
-  },
-  titleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 1,
-  },
-  titleBlock: {
-    alignItems: 'center',
-    justifyContent: 'center',
-    paddingHorizontal: 2,
-  },
-  titleTop: {
-    fontFamily: fonts.display,
-    fontSize: 52,
-    lineHeight: 53,
-    letterSpacing: 1.2,
-    color: '#F3E6C9',
-    textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.9)',
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 2,
-    marginBottom: -7,
-  },
-  titleTopCompact: {
-    fontSize: 42,
-    lineHeight: 43,
-    letterSpacing: 1,
-    marginBottom: -6,
-  },
-  titleTopTiny: {
-    fontSize: 36,
-    lineHeight: 37,
-    letterSpacing: 0.9,
-    marginBottom: -5,
-  },
-  titleBottom: {
-    fontFamily: fonts.display,
-    fontSize: 62,
-    lineHeight: 61,
-    letterSpacing: 2.2,
-    color: '#EDBF66',
-    textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.9)',
-    textShadowOffset: { width: 0, height: 3 },
-    textShadowRadius: 2,
-    paddingHorizontal: 4,
-  },
-  titleBottomCompact: {
-    fontSize: 50,
-    lineHeight: 49,
-    letterSpacing: 1.8,
-  },
-  titleBottomTiny: {
-    fontSize: 43,
-    lineHeight: 42,
-    letterSpacing: 1.6,
-    paddingHorizontal: 2,
-  },
-  subtitleRow: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 7,
-    marginTop: 5,
-    paddingHorizontal: 2,
-    alignSelf: 'stretch',
-  },
-  subtitleRowCompact: {
-    gap: 6,
-    marginTop: 4,
-  },
-  subtitleRowTiny: {
-    gap: 5,
-    marginTop: 3,
-  },
-  subtitleRule: {
-    flex: 1,
-    height: 1,
-    maxWidth: 58,
-    backgroundColor: 'rgba(176, 143, 86, 0.42)',
-  },
-  subtitle: {
-    fontFamily: fonts.labelSoft,
-    fontSize: 9.5,
-    letterSpacing: 2,
-    color: '#BFA97E',
-    textAlign: 'center',
-    textShadowColor: 'rgba(0, 0, 0, 0.7)',
-    textShadowOffset: { width: 0, height: 1 },
-    textShadowRadius: 1,
-  },
-  subtitleCompact: {
-    fontSize: 8.5,
-    letterSpacing: 1.6,
-  },
-  subtitleTiny: {
-    fontSize: 7.5,
-    letterSpacing: 1.4,
-  },
-  counters: {
-    width: '100%',
-    gap: 10,
-    marginVertical: 6,
-  },
-  countersCompact: {
-    gap: 8,
-    marginVertical: 5,
-  },
-  countersTiny: {
-    gap: 7,
-    marginVertical: 4,
-  },
-  footer: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    justifyContent: 'center',
-    gap: 11,
-    paddingTop: 2,
-    paddingBottom: 1,
-    minHeight: 22,
-  },
-  footerCompact: {
-    gap: 9,
-    paddingTop: 1,
-    paddingBottom: 0,
-    minHeight: 20,
-  },
-  footerTiny: {
-    gap: 8,
-    paddingTop: 0,
-    paddingBottom: 0,
-    minHeight: 18,
-  },
-  footerStatus: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 6,
-  },
-  savedDot: {
-    width: 5,
-    height: 5,
-    borderRadius: 3,
-    backgroundColor: '#7CB072',
-    shadowColor: '#7CB072',
-    shadowOpacity: 0.7,
-    shadowRadius: 3,
-    shadowOffset: { width: 0, height: 0 },
-  },
-  footerText: {
-    fontFamily: fonts.labelSoft,
-    fontSize: 8.5,
-    letterSpacing: 1.35,
-    color: '#9C927D',
-    textTransform: 'uppercase',
-  },
-  footerTextCompact: {
-    fontSize: 8,
-    letterSpacing: 1.05,
-  },
-  footerTextTiny: {
-    fontSize: 7.2,
-    letterSpacing: 0.85,
-  },
-  footerDivider: {
-    width: 1,
-    height: 11,
-    backgroundColor: 'rgba(152, 130, 90, 0.45)',
-  },
-  resetButton: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    paddingVertical: 4,
-  },
-  resetButtonTiny: {
-    gap: 4,
-    paddingVertical: 3,
-  },
-  resetPressed: {
-    opacity: 0.65,
-    transform: [{ scale: 0.97 }],
-  },
-  resetText: {
-    fontFamily: fonts.label,
-    fontSize: 8.5,
-    letterSpacing: 1.35,
-    color: colors.gold,
   },
   loading: {
     flex: 1,

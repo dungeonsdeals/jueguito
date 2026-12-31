@@ -1,5 +1,5 @@
 import { LinearGradient } from 'expo-linear-gradient';
-import React, { useEffect, useRef } from 'react';
+import React, { useEffect, useRef, type ReactNode } from 'react';
 import {
   Animated,
   Platform,
@@ -18,8 +18,7 @@ import Svg, {
   Stop,
 } from 'react-native-svg';
 
-import { MAX_COUNTER, MIN_COUNTER } from '../counters';
-import { fonts } from '../theme';
+import { fonts, withAlpha } from '../theme';
 import type { CardSize, CounterConfig } from '../types';
 
 const SHIELD_PATH =
@@ -45,62 +44,70 @@ interface SizeConfig {
   pipsMb: number;
   pipsMh: number;
   pipsGap: number;
+  autoFont: number;
+  autoFraction: number;
 }
 
 const SIZES: Record<CardSize, SizeConfig> = {
   regular: {
-    arrow: 52,
-    crestW: 92,
-    crestH: 100,
-    number: 44,
-    headerH: 35,
-    headerPadH: 16,
-    title: 16.5,
-    spacing: 3.4,
-    chevron: 10,
-    diamond: 8,
-    rivet: 4.5,
-    bodyPadH: 16,
-    bodyPadTop: 4,
-    pipsMb: 10,
-    pipsMh: 18,
-    pipsGap: 3,
-  },
-  compact: {
-    arrow: 46,
-    crestW: 80,
-    crestH: 87,
-    number: 39,
-    headerH: 30,
-    headerPadH: 13,
-    title: 14.6,
-    spacing: 2.8,
+    arrow: 42,
+    crestW: 72,
+    crestH: 78,
+    number: 34.5,
+    headerH: 27,
+    headerPadH: 14,
+    title: 15.2,
+    spacing: 3,
     chevron: 9,
     diamond: 7,
     rivet: 4,
-    bodyPadH: 13,
-    bodyPadTop: 3,
-    pipsMb: 8,
-    pipsMh: 15,
-    pipsGap: 2.5,
+    bodyPadH: 14,
+    bodyPadTop: 2,
+    pipsMb: 6,
+    pipsMh: 14,
+    pipsGap: 2,
+    autoFont: 8.2,
+    autoFraction: 17,
   },
-  tiny: {
-    arrow: 40,
-    crestW: 68,
-    crestH: 74,
-    number: 33,
-    headerH: 27,
-    headerPadH: 11,
-    title: 12.6,
-    spacing: 2.2,
+  compact: {
+    arrow: 36,
+    crestW: 61,
+    crestH: 65,
+    number: 29,
+    headerH: 24,
+    headerPadH: 12,
+    title: 13.6,
+    spacing: 2.5,
     chevron: 8,
     diamond: 6,
     rivet: 3.5,
-    bodyPadH: 11,
-    bodyPadTop: 3,
-    pipsMb: 6,
+    bodyPadH: 12,
+    bodyPadTop: 2,
+    pipsMb: 5,
     pipsMh: 12,
     pipsGap: 2,
+    autoFont: 7.5,
+    autoFraction: 15.5,
+  },
+  tiny: {
+    arrow: 31,
+    crestW: 52,
+    crestH: 56,
+    number: 24,
+    headerH: 21,
+    headerPadH: 10,
+    title: 12,
+    spacing: 2,
+    chevron: 7,
+    diamond: 5.5,
+    rivet: 3,
+    bodyPadH: 10,
+    bodyPadTop: 2,
+    pipsMb: 4,
+    pipsMh: 10,
+    pipsGap: 1.5,
+    autoFont: 6.6,
+    autoFraction: 14,
   },
 };
 
@@ -123,6 +130,16 @@ interface CounterCardProps {
   onTitlePress?: () => void;
   titleOpen?: boolean;
   titleAccessibilityLabel?: string;
+  /** Identificadores del botón y del texto del título (para las pruebas). */
+  titleTestID?: string;
+  titleTextTestID?: string;
+  /**
+   * Contador calculado automáticamente: oculta las flechas y muestra «AUTO»
+   * y la fracción actual sobre el máximo.
+   */
+  automated?: boolean;
+  /** Contenido extra dentro de la tarjeta (p. ej. Simpatía y Ciudades). */
+  children?: ReactNode;
 }
 
 interface ArrowButtonProps {
@@ -136,7 +153,7 @@ interface ArrowButtonProps {
   size: number;
 }
 
-function ArrowButton({
+export function CounterArrowButton({
   direction,
   accent,
   idPrefix,
@@ -239,7 +256,7 @@ function ArrowButton({
 
 /**
  * Una barra-contador: placa con el título, flechas a izquierda y derecha,
- * número central sobre un escudo y barra de 20 marcas.
+ * número central sobre un escudo y marcas del rango.
  */
 export function CounterCard({
   config,
@@ -250,6 +267,10 @@ export function CounterCard({
   onTitlePress,
   titleOpen = false,
   titleAccessibilityLabel,
+  titleTestID = 'property-menu-button',
+  titleTextTestID = 'property-bar-title',
+  automated = false,
+  children,
 }: CounterCardProps) {
   const { accent, key } = config;
   const cfg = SIZES[size];
@@ -283,13 +304,16 @@ export function CounterCard({
     ]).start();
   }, [value, scale, slide]);
 
-  const canDecrease = value > MIN_COUNTER;
-  const canIncrease = value < MAX_COUNTER;
+  const canDecrease = value > config.min;
+  const canIncrease = value < config.max;
+  const normalizedValue = value - config.min;
+  // El contador automático de PV muestra un pip por punto (5 en total).
+  const pipCount = automated ? config.max : config.max - config.min + 1;
   const factor = titleFactor(displayTitle.length);
   const titleSize = Math.round(cfg.title * factor * 10) / 10;
   const titleSpacing = Math.round(cfg.spacing * factor * 100) / 100;
   const titleLineHeight = Math.round(titleSize + 3);
-  const radius = size === 'regular' ? 21 : size === 'compact' ? 18 : 15;
+  const radius = size === 'regular' ? 19 : size === 'compact' ? 16 : 13;
 
   const titleText = displayTitle.toUpperCase();
 
@@ -307,6 +331,7 @@ export function CounterCard({
           styles.frame,
           { borderColor: accent.border, borderRadius: radius },
         ]}
+        testID={`counter-${config.key}`}
       >
         <LinearGradient
           colors={['#1B241D', '#121914', '#0C110E']}
@@ -348,10 +373,11 @@ export function CounterCard({
               onPress={onTitlePress}
               accessibilityRole="button"
               accessibilityLabel={
-                titleAccessibilityLabel ?? `Elegir propiedad de ${displayTitle}`
+                titleAccessibilityLabel ?? `Desplegar ${displayTitle}`
               }
               accessibilityState={{ expanded: titleOpen }}
-              testID="property-menu-button"
+              aria-expanded={titleOpen}
+              testID={titleTestID}
               hitSlop={8}
               style={({ pressed }) => [
                 styles.titleButton,
@@ -369,11 +395,11 @@ export function CounterCard({
                     lineHeight: titleLineHeight,
                   },
                 ]}
-                testID="property-bar-title"
+                testID={titleTextTestID}
                 maxFontSizeMultiplier={1.15}
                 numberOfLines={1}
               >
-                {titleText}
+                {displayTitle.toUpperCase()}
               </Text>
               <View
                 style={[
@@ -429,16 +455,41 @@ export function CounterCard({
             },
           ]}
         >
-          <ArrowButton
-            direction="left"
-            accent={accent}
-            idPrefix={`${key}-left`}
-            disabled={!canDecrease}
-            onPress={() => onChange(value - 1)}
-            accessibilityLabel={`Restar 1 a ${displayTitle}`}
-            testID={`counter-${key}-dec`}
-            size={cfg.arrow}
-          />
+          {automated ? (
+            <View style={styles.autoSide}>
+              <View
+                style={[
+                  styles.autoChip,
+                  {
+                    borderColor: withAlpha(accent.edge, 0.7),
+                    backgroundColor: withAlpha(accent.crestTop, 0.72),
+                  },
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.autoChipText,
+                    { color: accent.titleSoft, fontSize: cfg.autoFont },
+                  ]}
+                  maxFontSizeMultiplier={1.1}
+                  numberOfLines={1}
+                >
+                  AUTO
+                </Text>
+              </View>
+            </View>
+          ) : (
+            <CounterArrowButton
+              direction="left"
+              accent={accent}
+              idPrefix={`${key}-left`}
+              disabled={!canDecrease}
+              onPress={() => onChange(value - 1)}
+              accessibilityLabel={`Restar 1 a ${displayTitle}`}
+              testID={`counter-${key}-dec`}
+              size={cfg.arrow}
+            />
+          )}
 
           <Animated.View
             style={[
@@ -566,19 +617,38 @@ export function CounterCard({
             </View>
           </Animated.View>
 
-          <ArrowButton
-            direction="right"
-            accent={accent}
-            idPrefix={`${key}-right`}
-            disabled={!canIncrease}
-            onPress={() => onChange(value + 1)}
-            accessibilityLabel={`Sumar 1 a ${displayTitle}`}
-            testID={`counter-${key}-inc`}
-            size={cfg.arrow}
-          />
+          {automated ? (
+            <View style={styles.autoSide}>
+              <Text
+                style={[
+                  styles.autoFraction,
+                  {
+                    color: accent.title,
+                    fontSize: cfg.autoFraction,
+                    lineHeight: cfg.autoFraction + 4,
+                  },
+                ]}
+                maxFontSizeMultiplier={1.1}
+                numberOfLines={1}
+              >
+                {value}/{config.max}
+              </Text>
+            </View>
+          ) : (
+            <CounterArrowButton
+              direction="right"
+              accent={accent}
+              idPrefix={`${key}-right`}
+              disabled={!canIncrease}
+              onPress={() => onChange(value + 1)}
+              accessibilityLabel={`Sumar 1 a ${displayTitle}`}
+              testID={`counter-${key}-inc`}
+              size={cfg.arrow}
+            />
+          )}
         </View>
 
-        {/* Veinte marcas: se encienden a medida que sube el contador */}
+        {/* Marcas del rango: se encienden a medida que sube el contador */}
         <View
           style={[
             styles.pips,
@@ -593,9 +663,13 @@ export function CounterCard({
           accessible={false}
           importantForAccessibility="no-hide-descendants"
         >
-          {Array.from({ length: MAX_COUNTER }, (_, index) => {
-            const active = index < value;
-            const current = index === value - 1;
+          {Array.from({ length: pipCount }, (_, index) => {
+            const active = automated
+              ? index < normalizedValue
+              : index <= normalizedValue;
+            const current = automated
+              ? index === normalizedValue - 1
+              : index === normalizedValue;
             return (
               <View
                 key={index}
@@ -619,6 +693,22 @@ export function CounterCard({
             );
           })}
         </View>
+
+        {children ? (
+          <View
+            testID={`counter-${key}-extra`}
+            style={[
+              styles.nested,
+              {
+                borderTopColor: withAlpha(accent.border, 0.55),
+                paddingHorizontal: cfg.bodyPadH,
+                paddingBottom: size === 'tiny' ? 7 : 8,
+              },
+            ]}
+          >
+            {children}
+          </View>
+        ) : null}
       </View>
     </View>
   );
@@ -709,8 +799,8 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 4,
     marginHorizontal: 4,
-    marginVertical: 4,
-    paddingHorizontal: 8,
+    marginVertical: 2,
+    paddingHorizontal: 7,
     borderRadius: 999,
     borderWidth: 1,
     borderColor: 'rgba(255, 255, 255, 0.11)',
@@ -778,5 +868,32 @@ const styles = StyleSheet.create({
   },
   pipIdle: {
     backgroundColor: 'rgba(240, 232, 214, 0.12)',
+  },
+  autoSide: {
+    flex: 1,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  autoChip: {
+    borderWidth: 1,
+    borderRadius: 999,
+    paddingHorizontal: 7,
+    paddingVertical: 3,
+  },
+  autoChipText: {
+    fontFamily: fonts.label,
+    letterSpacing: 1.1,
+  },
+  autoFraction: {
+    fontFamily: fonts.label,
+    letterSpacing: 0.4,
+    textShadowColor: 'rgba(0, 0, 0, 0.7)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 1,
+  },
+  nested: {
+    borderTopWidth: 1,
+    paddingTop: 7,
+    backgroundColor: 'rgba(0, 0, 0, 0.24)',
   },
 });

@@ -5,6 +5,12 @@ import {
   clampCounter,
   INITIAL_COUNTERS,
 } from './counters';
+import {
+  anyMissionBoxLit,
+  createInitialMissionBoxes,
+  sanitizeMissionBoxes,
+  type MissionBoxSelection,
+} from './missions';
 import { clampPlayer, isPlayerNumber } from './players';
 import { isPropertyId, type PropertyId } from './properties';
 import type { CounterKey, CounterValues, PlayerNumber } from './types';
@@ -18,6 +24,7 @@ const LEGACY_COUNTERS_V2_KEY = '@dungeon-deals/counters/v2';
 const PROPERTY_STORAGE_KEY = '@dungeon-deals/property/v1';
 const PLAYER_STORAGE_KEY = '@dungeon-deals/player/v1';
 const VICTORY_STORAGE_KEY = '@dungeon-deals/victory/v1';
+const MISSIONS_STORAGE_KEY = '@dungeon-deals/missions/v1';
 
 /** Convierte un objeto guardado en contadores válidos para la versión actual. */
 function sanitizeCounters(record: Record<string, unknown>): CounterValues {
@@ -170,5 +177,32 @@ export async function saveVictorySelection(
     }
   } catch (error) {
     console.warn('No se pudieron guardar los títulos de victoria.', error);
+  }
+}
+
+/** Devuelve los cuadros de misión (Two crowns, Dark night, New lands, Tortuga) encendidos. */
+export async function loadMissionBoxes(): Promise<MissionBoxSelection> {
+  try {
+    const stored = await AsyncStorage.getItem(MISSIONS_STORAGE_KEY);
+    if (!stored) return createInitialMissionBoxes();
+    return sanitizeMissionBoxes(JSON.parse(stored));
+  } catch (error) {
+    console.warn('No se pudieron cargar los cuadros de misión.', error);
+    return createInitialMissionBoxes();
+  }
+}
+
+export async function saveMissionBoxes(
+  selection: MissionBoxSelection,
+): Promise<void> {
+  try {
+    const active = sanitizeMissionBoxes(selection);
+    if (!anyMissionBoxLit(active)) {
+      await AsyncStorage.removeItem(MISSIONS_STORAGE_KEY);
+    } else {
+      await AsyncStorage.setItem(MISSIONS_STORAGE_KEY, JSON.stringify(active));
+    }
+  } catch (error) {
+    console.warn('No se pudieron guardar los cuadros de misión.', error);
   }
 }

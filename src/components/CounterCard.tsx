@@ -138,6 +138,8 @@ interface CounterCardProps {
    * y la fracción actual sobre el máximo.
    */
   automated?: boolean;
+  /** Contenido a la mitad derecha del contador (p. ej. los cuadros de misión). */
+  sideContent?: ReactNode;
   /** Contenido extra dentro de la tarjeta (p. ej. Simpatía y Ciudades). */
   children?: ReactNode;
 }
@@ -270,11 +272,13 @@ export function CounterCard({
   titleTestID = 'property-menu-button',
   titleTextTestID = 'property-bar-title',
   automated = false,
+  sideContent,
   children,
 }: CounterCardProps) {
   const { accent, key } = config;
   const cfg = SIZES[size];
   const displayTitle = title ?? config.title;
+  const hasSide = sideContent !== undefined && sideContent !== null;
   const scale = useRef(new Animated.Value(1)).current;
   const slide = useRef(new Animated.Value(0)).current;
   const previousValue = useRef(value);
@@ -445,6 +449,8 @@ export function CounterCard({
           </View>
         </LinearGradient>
 
+        <View style={hasSide ? styles.splitRow : undefined}>
+          <View style={hasSide ? styles.splitLeft : undefined}>
         {/* Flecha izquierda · escudo con el número · flecha derecha */}
         <View
           style={[
@@ -693,6 +699,30 @@ export function CounterCard({
             );
           })}
         </View>
+          </View>
+
+          {hasSide ? (
+            <>
+              <View
+                style={[
+                  styles.splitDivider,
+                  { backgroundColor: withAlpha(accent.border, 0.6) },
+                ]}
+              />
+              <View
+                style={[
+                  styles.splitRight,
+                  {
+                    paddingLeft: size === 'tiny' ? 7 : 9,
+                    paddingRight: cfg.bodyPadH,
+                  },
+                ]}
+              >
+                {sideContent}
+              </View>
+            </>
+          ) : null}
+        </View>
 
         {children ? (
           <View
@@ -890,6 +920,26 @@ const styles = StyleSheet.create({
     textShadowColor: 'rgba(0, 0, 0, 0.7)',
     textShadowOffset: { width: 0, height: 1 },
     textShadowRadius: 1,
+  },
+  splitRow: {
+    flexDirection: 'row',
+    alignItems: 'stretch',
+  },
+  splitLeft: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: 'center',
+  },
+  splitDivider: {
+    width: 1,
+    marginVertical: 3,
+  },
+  splitRight: {
+    flex: 1,
+    minWidth: 0,
+    justifyContent: 'center',
+    paddingTop: 2,
+    paddingBottom: 2,
   },
   nested: {
     borderTopWidth: 1,

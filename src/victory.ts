@@ -150,8 +150,8 @@ export function getTitlePoints(
   return getVictoryOption(titleId, choice)?.points ?? 0;
 }
 
-/** Sumatoria de los títulos iluminados; es el valor del contador de PV. */
-export function getVictoryPoints(selection: VictorySelection): number {
+/** Suma real de los títulos iluminados; puede superar los 5 PV. */
+export function getVictoryRawPoints(selection: VictorySelection): number {
   return VICTORY_TITLES.reduce(
     (total, title) => total + getTitlePoints(selection, title.id),
     0,
@@ -159,10 +159,18 @@ export function getVictoryPoints(selection: VictorySelection): number {
 }
 
 /**
+ * Valor del contador de PV: la sumatoria de los títulos iluminados con tope
+ * en 5. Si la suma se excede, el contador marca 5 y el exceso no importa.
+ */
+export function getVictoryPoints(selection: VictorySelection): number {
+  return Math.min(VICTORY_LIMIT, getVictoryRawPoints(selection));
+}
+
+/**
  * Ilumina o apaga un título respetando las reglas:
  * - Volver a tocar la opción iluminada la apaga.
  * - El título solo puede aportar una de sus opciones (solitario o conjunto).
- * - La sumatoria nunca supera los 5 PV que piden el contador y la victoria.
+ * - La suma de títulos puede superar los 5 PV; no se bloquea ningún título.
  */
 export function toggleVictoryChoice(
   selection: VictorySelection,
@@ -178,11 +186,6 @@ export function toggleVictoryChoice(
     return next;
   }
 
-  const currentTotal = getVictoryPoints(selection);
-  const previousPoints = getTitlePoints(selection, titleId);
-  const nextTotal = currentTotal - previousPoints + option.points;
-  if (nextTotal > VICTORY_LIMIT) return selection;
-
   return { ...selection, [titleId]: choiceId };
 }
 
@@ -197,17 +200,7 @@ export function sanitizeVictorySelection(value: unknown): VictorySelection {
     if (option) clean[title.id] = option.id;
   }
 
-  // Si un dato viejo o manipulado supera el límite, se respeta el orden de
-  // la lista y se descartan los títulos que ya no caben.
-  const capped: VictorySelection = {};
-  let total = 0;
-  for (const title of VICTORY_TITLES) {
-    const choice = clean[title.id];
-    if (!choice) continue;
-    const points = getVictoryOption(title.id, choice)?.points ?? 0;
-    if (total + points > VICTORY_LIMIT) continue;
-    capped[title.id] = choice;
-    total += points;
-  }
-  return capped;
+  // No se descartan títulos por superar los 5 PV: todos los iluminados se
+  // conservan y el contador se encarga de aplicar el tope.
+  return clean;
 }

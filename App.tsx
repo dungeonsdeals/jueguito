@@ -32,13 +32,21 @@ import {
   getCounterRange,
   INITIAL_COUNTERS,
 } from './src/counters';
+import {
+  createInitialMissionBoxes,
+  toggleMissionBox,
+  type MissionBoxId,
+  type MissionBoxSelection,
+} from './src/missions';
 import { getProperty, type PropertyId } from './src/properties';
 import {
   loadCounters,
+  loadMissionBoxes,
   loadPlayer,
   loadSelectedProperty,
   loadVictorySelection,
   saveCounters,
+  saveMissionBoxes,
   savePlayer,
   saveSelectedProperty,
   saveVictorySelection,
@@ -109,15 +117,20 @@ function DungeonDealsApp() {
   const [player, setPlayer] = useState<PlayerNumber>(1);
   const [selectedId, setSelectedId] = useState<PropertyId | null>(null);
   const [victorySelection, setVictorySelection] = useState<VictorySelection>({});
+  const [missionBoxes, setMissionBoxes] = useState<MissionBoxSelection>(
+    createInitialMissionBoxes,
+  );
   // La app siempre abre primero en la selección de jugador.
   const [screen, setScreen] = useState<Screen>('player');
   const [tarotCategory, setTarotCategory] = useState<TarotCategoryId | null>(null);
   const [combatOpen, setCombatOpen] = useState(false);
+  const [cardsOpen, setCardsOpen] = useState(false);
   const [modifiersOpen, setModifiersOpen] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const [resetVisible, setResetVisible] = useState(false);
   const valuesRef = useRef<CounterValues>({ ...INITIAL_COUNTERS });
   const victoryRef = useRef<VictorySelection>({});
+  const missionBoxesRef = useRef<MissionBoxSelection>(createInitialMissionBoxes());
   const { width, height } = useWindowDimensions();
   const insets = useSafeAreaInsets();
 
@@ -132,7 +145,7 @@ function DungeonDealsApp() {
         ? 'compact'
         : 'regular';
 
-  // Carga inicial de contadores, jugador, propiedad y títulos de victoria.
+  // Carga inicial de contadores, jugador, propiedad, títulos y cuadros.
   useEffect(() => {
     let cancelled = false;
     Promise.all([
@@ -140,20 +153,31 @@ function DungeonDealsApp() {
       loadSelectedProperty(),
       loadPlayer(),
       loadVictorySelection(),
-    ]).then(([storedCounters, storedProperty, storedPlayer, storedVictory]) => {
-      if (cancelled) return;
-      const synced: CounterValues = {
-        ...storedCounters,
-        puntos_victoria: getVictoryPoints(storedVictory),
-      };
-      valuesRef.current = synced;
-      victoryRef.current = storedVictory;
-      setValues(synced);
-      setVictorySelection(storedVictory);
-      setSelectedId(storedProperty);
-      setPlayer(storedPlayer);
-      setHydrated(true);
-    });
+      loadMissionBoxes(),
+    ]).then(
+      ([
+        storedCounters,
+        storedProperty,
+        storedPlayer,
+        storedVictory,
+        storedMissionBoxes,
+      ]) => {
+        if (cancelled) return;
+        const synced: CounterValues = {
+          ...storedCounters,
+          puntos_victoria: getVictoryPoints(storedVictory),
+        };
+        valuesRef.current = synced;
+        victoryRef.current = storedVictory;
+        missionBoxesRef.current = storedMissionBoxes;
+        setValues(synced);
+        setVictorySelection(storedVictory);
+        setMissionBoxes(storedMissionBoxes);
+        setSelectedId(storedProperty);
+        setPlayer(storedPlayer);
+        setHydrated(true);
+      },
+    );
     return () => {
       cancelled = true;
     };
@@ -180,6 +204,11 @@ function DungeonDealsApp() {
     void saveVictorySelection(victorySelection);
   }, [victorySelection, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    void saveMissionBoxes(missionBoxes);
+  }, [missionBoxes, hydrated]);
+
   // Botón físico «atrás» de Android: cada pantalla vuelve a su origen.
   useEffect(() => {
     if (Platform.OS !== 'android' || screen === 'player') return;
@@ -200,7 +229,8 @@ function DungeonDealsApp() {
         return true;
       }
       if (screen === 'gameplay') {
-        if (combatOpen) setCombatOpen(false);
+        if (cardsOpen) setCardsOpen(false);
+        else if (combatOpen) setCombatOpen(false);
         else setScreen('hub');
         return true;
       }
@@ -211,7 +241,7 @@ function DungeonDealsApp() {
       return false;
     });
     return () => subscription.remove();
-  }, [screen, tarotCategory, combatOpen]);
+  }, [screen, tarotCategory, combatOpen, cardsOpen]);
 
   const handleChange = useCallback((key: CounterKey, requestedValue: number) => {
     const previous = valuesRef.current[key];
@@ -250,6 +280,14 @@ function DungeonDealsApp() {
     },
     [],
   );
+
+  const handleToggleMissionBox = useCallback((id: MissionBoxId) => {
+    const current = missionBoxesRef.current;
+    const next = toggleMissionBox(current, id);
+    missionBoxesRef.current = next;
+    setMissionBoxes(next);
+    playHaptic('tick');
+  }, []);
 
   const handleChangePlayer = useCallback((next: PlayerNumber) => {
     setPlayer((current) => {
@@ -301,17 +339,30 @@ function DungeonDealsApp() {
 
   const openGameplay = useCallback(() => {
     setCombatOpen(false);
+    setCardsOpen(false);
     setScreen('gameplay');
     playHaptic('tick');
   }, []);
 
   const openCombat = useCallback(() => {
+    setCardsOpen(false);
     setCombatOpen(true);
     playHaptic('tick');
   }, []);
 
   const closeCombat = useCallback(() => {
     setCombatOpen(false);
+    playHaptic('tick');
+  }, []);
+
+  const openCards = useCallback(() => {
+    setCombatOpen(false);
+    setCardsOpen(true);
+    playHaptic('tick');
+  }, []);
+
+  const closeCards = useCallback(() => {
+    setCardsOpen(false);
     playHaptic('tick');
   }, []);
 
@@ -331,10 +382,13 @@ function DungeonDealsApp() {
 
   const confirmReset = useCallback(() => {
     const reset: CounterValues = { ...INITIAL_COUNTERS };
+    const resetBoxes = createInitialMissionBoxes();
     valuesRef.current = reset;
     victoryRef.current = {};
+    missionBoxesRef.current = resetBoxes;
     setValues(reset);
     setVictorySelection({});
+    setMissionBoxes(resetBoxes);
     setResetVisible(false);
     playHaptic('reset');
   }, []);
@@ -403,8 +457,11 @@ function DungeonDealsApp() {
       ) : screen === 'gameplay' ? (
         <GameplayScreen
           combatOpen={combatOpen}
+          cardsOpen={cardsOpen}
           onOpenCombat={openCombat}
           onCloseCombat={closeCombat}
+          onOpenCards={openCards}
+          onCloseCards={closeCards}
           onBackToHub={goHub}
         />
       ) : (
@@ -416,7 +473,9 @@ function DungeonDealsApp() {
           propertyMenuOpen={menuVisible}
           modifiersOpen={modifiersOpen}
           victorySelection={victorySelection}
+          missionBoxes={missionBoxes}
           onToggleModifiers={toggleModifiers}
+          onToggleMissionBox={handleToggleMissionBox}
           onChange={handleChange}
           onOpenPropertyMenu={openMenu}
           onPlayerChange={goPlayerSelect}

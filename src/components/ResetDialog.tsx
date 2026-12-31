@@ -79,8 +79,9 @@ export function ResetDialog({ visible, onCancel, onConfirm }: ResetDialogProps) 
           <Text style={styles.body}>
             Vueltas, Stops, Misiones exitosas, Simpatía, Propiedades, Esbirros
             derrotados, Puntos de victoria, Ataque, Defensa y Movimiento
-            volverán a 0, y se apagarán los títulos de victoria. El jugador y
-            la propiedad elegida se conservan.
+            volverán a 0; se apagarán los títulos de victoria y los cuadros de
+            misión Two crowns, Dark night, New lands y Tortuga. El jugador y la
+            propiedad elegida se conservan.
           </Text>
 
           <View style={styles.actions}>

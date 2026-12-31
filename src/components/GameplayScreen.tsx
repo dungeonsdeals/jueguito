@@ -13,18 +13,23 @@ import Svg, { Circle, Path } from 'react-native-svg';
 
 import { ACCENTS } from '../accents';
 import { colors, fonts, withAlpha } from '../theme';
+import { CardsBadge, CardsGuide } from './CardsGuide';
 import { MedievalBackdrop } from './MedievalBackdrop';
 import { ScreenTopBar } from './ScreenTopBar';
 
 interface GameplayScreenProps {
   combatOpen: boolean;
+  cardsOpen: boolean;
   onOpenCombat: () => void;
   onCloseCombat: () => void;
+  onOpenCards: () => void;
+  onCloseCards: () => void;
   onBackToHub: () => void;
 }
 
 const PLAY_ACCENT = ACCENTS.ember;
 const COMBAT_ACCENT = ACCENTS.ember;
+const CARDS_ACCENT = ACCENTS.gold;
 const MOSS = ACCENTS.moss;
 const TIDE = ACCENTS.tide;
 
@@ -203,18 +208,25 @@ function QuickFact({
 /** Pantalla «Jugabilidad»: lista de temas y la descripción completa de Combate. */
 export function GameplayScreen({
   combatOpen,
+  cardsOpen,
   onOpenCombat,
   onCloseCombat,
+  onOpenCards,
+  onCloseCards,
   onBackToHub,
 }: GameplayScreenProps) {
   const { width } = useWindowDimensions();
   const scrollRef = useRef<React.ComponentRef<typeof ScrollView>>(null);
   const horizontalPadding = width < 360 ? 14 : width < 374 ? 16 : 18;
-  const accent = combatOpen ? COMBAT_ACCENT : PLAY_ACCENT;
+  const accent = cardsOpen
+    ? CARDS_ACCENT
+    : combatOpen
+      ? COMBAT_ACCENT
+      : PLAY_ACCENT;
 
   useEffect(() => {
     scrollRef.current?.scrollTo({ y: 0, animated: false });
-  }, [combatOpen]);
+  }, [combatOpen, cardsOpen]);
 
   return (
     <View style={styles.root} testID="gameplay-screen">
@@ -230,7 +242,18 @@ export function GameplayScreen({
           overScrollMode="never"
         >
           <View style={[styles.page, { paddingHorizontal: horizontalPadding }]}>
-            {combatOpen ? (
+            {cardsOpen ? (
+              <>
+                <ScreenTopBar
+                  onBack={onCloseCards}
+                  backLabel="VOLVER"
+                  backAccessibilityLabel="Volver a los temas de Jugabilidad"
+                  backTestID="cards-back"
+                />
+
+                <CardsGuide onBack={onCloseCards} />
+              </>
+            ) : combatOpen ? (
               <>
                 <ScreenTopBar
                   onBack={onCloseCombat}
@@ -644,9 +667,93 @@ export function GameplayScreen({
                   </LinearGradient>
                 </Pressable>
 
+                <Pressable
+                  onPress={onOpenCards}
+                  accessibilityRole="button"
+                  accessibilityLabel="2* Cartas. Principales y secundarias. Ver descripción"
+                  testID="gameplay-cartas"
+                  style={({ pressed }) => [
+                    styles.entryShadow,
+                    styles.entrySpacing,
+                    pressed && styles.entryPressed,
+                  ]}
+                >
+                  <LinearGradient
+                    colors={['#3A2F18', '#1A1710', '#0D100D']}
+                    locations={[0, 0.5, 1]}
+                    style={[
+                      styles.entry,
+                      { borderColor: CARDS_ACCENT.border },
+                    ]}
+                  >
+                    <View
+                      pointerEvents="none"
+                      style={[
+                        styles.entryCorner,
+                        { borderColor: withAlpha(CARDS_ACCENT.edgeBright, 0.45) },
+                      ]}
+                    />
+
+                    <View style={styles.entryTopRow}>
+                      <View
+                        style={[
+                          styles.entryNumber,
+                          {
+                            backgroundColor: CARDS_ACCENT.crestTop,
+                            borderColor: CARDS_ACCENT.edge,
+                          },
+                        ]}
+                      >
+                        <Text
+                          style={[
+                            styles.entryNumberText,
+                            { color: CARDS_ACCENT.title },
+                          ]}
+                        >
+                          2*
+                        </Text>
+                      </View>
+                      <CardsBadge />
+                    </View>
+
+                    <View style={styles.entryBottomRow}>
+                      <View style={styles.entryTextBlock}>
+                        <Text
+                          style={[
+                            styles.entryTitle,
+                            { color: CARDS_ACCENT.title },
+                          ]}
+                          maxFontSizeMultiplier={1.1}
+                        >
+                          Cartas
+                        </Text>
+                        <Text style={styles.entryDescription}>
+                          Principales y secundarias: hechizos, objetos, trampas,
+                          fogatas, misiones, territorios, personajes, jefes y
+                          esbirros.
+                        </Text>
+                      </View>
+                      <View
+                        style={[
+                          styles.entryArrow,
+                          {
+                            borderColor: withAlpha(CARDS_ACCENT.edge, 0.65),
+                            backgroundColor: withAlpha(
+                              CARDS_ACCENT.crestBottom,
+                              0.62,
+                            ),
+                          },
+                        ]}
+                      >
+                        <ChevronRight color={CARDS_ACCENT.title} size={9} />
+                      </View>
+                    </View>
+                  </LinearGradient>
+                </Pressable>
+
                 <Text style={styles.listFootnote}>
-                  Toca «Combate» para ver la explicación completa y sus
-                  ejemplos.
+                  Toca «Combate» o «Cartas» para ver la explicación completa y
+                  sus ejemplos.
                 </Text>
               </>
             )}
@@ -752,6 +859,9 @@ const styles = StyleSheet.create({
     shadowRadius: 14,
     shadowOffset: { width: 0, height: 8 },
     elevation: 9,
+  },
+  entrySpacing: {
+    marginTop: 12,
   },
   entryPressed: {
     opacity: 0.9,

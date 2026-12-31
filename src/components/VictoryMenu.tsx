@@ -15,9 +15,9 @@ import Svg, { Path } from 'react-native-svg';
 import { ACCENTS } from '../accents';
 import { fonts, withAlpha } from '../theme';
 import {
-  getTitlePoints,
   getVictoryOption,
   getVictoryPoints,
+  getVictoryRawPoints,
   VICTORY_LIMIT,
   VICTORY_TITLES,
   type VictoryChoiceId,
@@ -95,21 +95,19 @@ function accessibilityDescription(
   title: VictoryTitle,
   choiceId: VictoryChoiceId,
   active: boolean,
-  disabled: boolean,
 ): string {
   const option = getVictoryOption(title.id, choiceId);
   if (!option) return title.name;
   const status = active
     ? 'Iluminado. Toca para desmarcar'
-    : disabled
-      ? 'No disponible: superaría los 5 puntos de victoria'
-      : 'Toca para iluminar y sumar';
+    : 'Toca para iluminar y sumar';
   return `${title.name}. ${title.description} ${option.points} puntos de victoria. ${status}.`;
 }
 
 /**
  * Desplegable de «Puntos de victoria»: los títulos se iluminan o se apagan al
- * tocarlos y su sumatoria alimenta el contador principal (máximo 5 PV).
+ * tocarlos y su sumatoria alimenta el contador principal. Si la suma supera
+ * los 5 PV, el contador marca 5 y el exceso no importa.
  */
 export function VictoryMenu({
   visible,
@@ -125,6 +123,8 @@ export function VictoryMenu({
     height - insets.top - insets.bottom - 28,
   );
   const total = getVictoryPoints(selection);
+  const rawTotal = getVictoryRawPoints(selection);
+  const excess = rawTotal - total;
   const accent = VICTORY_ACCENT;
   const compact = width < 360 || height < 680;
 
@@ -212,6 +212,16 @@ export function VictoryMenu({
                   <Text style={styles.summaryRule}>
                     El juego gana sumando {VICTORY_LIMIT} puntos de victoria.
                   </Text>
+                  {excess > 0 ? (
+                    <Text
+                      style={styles.summaryExcess}
+                      testID="victory-menu-excess"
+                      accessibilityLabel={`Los títulos iluminados suman ${rawTotal} puntos de victoria; el contador marca ${VICTORY_LIMIT}`}
+                    >
+                      Títulos iluminados: {rawTotal} PV · el contador marca{' '}
+                      {VICTORY_LIMIT}
+                    </Text>
+                  ) : null}
                 </View>
                 <View style={styles.summaryScore}>
                   <Text
@@ -257,9 +267,10 @@ export function VictoryMenu({
 
             <Text style={styles.help}>
               Toca un título para iluminarlo y sumar sus PV; vuelve a tocarlo
-              para desmarcarlo. Si un título supera los 5 PV, queda bloqueado.
-              Cada jugador puede obtener cada título 1 vez por partida (no se
-              pueden repetir los títulos).
+              para desmarcarlo. Si los títulos iluminados superan los 5 PV, el
+              contador marca 5 y el exceso no importa. Cada jugador puede
+              obtener cada título 1 vez por partida (no se pueden repetir los
+              títulos).
             </Text>
 
             <View style={styles.divider}>
@@ -282,19 +293,10 @@ export function VictoryMenu({
             {VICTORY_TITLES.map((title) => {
               const current = selection[title.id];
               const active = current !== undefined;
-              const currentPoints = getTitlePoints(selection, title.id);
-              const remainingWithoutCurrent = total - currentPoints;
 
               // Héroe Legendario tiene dos formas de puntuar: en solitario o
               // en conjunto. Se elige una y se puede cambiar o apagar.
               if (title.options.length > 1) {
-                const wrapperDisabled =
-                  !active &&
-                  title.options.every(
-                    (option) =>
-                      remainingWithoutCurrent + option.points > VICTORY_LIMIT,
-                  );
-
                 return (
                   <View
                     key={title.id}
@@ -306,7 +308,6 @@ export function VictoryMenu({
                         borderColor: accent.edge,
                       },
                       active && styles.titleCardActive,
-                      wrapperDisabled && styles.disabledCard,
                     ]}
                   >
                     <View style={styles.titleTop}>
@@ -331,29 +332,19 @@ export function VictoryMenu({
                     <View style={styles.variants}>
                       {title.options.map((option) => {
                         const selected = current === option.id;
-                        const disabledVariant =
-                          !selected &&
-                          remainingWithoutCurrent + option.points >
-                            VICTORY_LIMIT;
 
                         return (
                           <Pressable
                             key={option.id}
                             onPress={() => onToggle(title.id, option.id)}
-                            disabled={disabledVariant}
                             accessibilityRole="button"
                             accessibilityLabel={accessibilityDescription(
                               title,
                               option.id,
                               selected,
-                              disabledVariant,
                             )}
-                            accessibilityState={{
-                              selected,
-                              disabled: disabledVariant,
-                            }}
+                            accessibilityState={{ selected }}
                             aria-selected={selected}
-                            aria-disabled={disabledVariant}
                             testID={`victory-title-${title.id}-${option.id}`}
                             style={({ pressed }) => [
                               styles.variant,
@@ -369,7 +360,6 @@ export function VictoryMenu({
                                     ),
                                     borderColor: withAlpha(accent.edge, 0.5),
                                   },
-                              disabledVariant && styles.variantDisabled,
                               pressed && styles.pressed,
                             ]}
                           >
@@ -407,23 +397,19 @@ export function VictoryMenu({
               }
 
               const option = title.options[0];
-              const disabled = !active && total + option.points > VICTORY_LIMIT;
 
               return (
                 <Pressable
                   key={title.id}
                   onPress={() => onToggle(title.id, option.id)}
-                  disabled={disabled}
                   accessibilityRole="button"
                   accessibilityLabel={accessibilityDescription(
                     title,
                     option.id,
                     active,
-                    disabled,
                   )}
-                  accessibilityState={{ selected: active, disabled }}
+                  accessibilityState={{ selected: active }}
                   aria-selected={active}
-                  aria-disabled={disabled}
                   testID={`victory-title-${title.id}`}
                   style={({ pressed }) => [
                     styles.titleCard,
@@ -433,7 +419,6 @@ export function VictoryMenu({
                       borderColor: accent.edge,
                     },
                     active && styles.titleCardActive,
-                    disabled && styles.disabledCard,
                     pressed && styles.pressed,
                   ]}
                 >
@@ -620,6 +605,14 @@ const styles = StyleSheet.create({
     color: '#E1D8C6',
     marginTop: 2,
   },
+  summaryExcess: {
+    fontFamily: fonts.labelSoft,
+    fontSize: 9.2,
+    lineHeight: 13.5,
+    letterSpacing: 0.3,
+    color: '#F2D489',
+    marginTop: 4,
+  },
   summaryScore: {
     alignItems: 'flex-end',
     justifyContent: 'center',
@@ -708,9 +701,6 @@ const styles = StyleSheet.create({
     shadowOffset: { width: 0, height: 2 },
     elevation: 4,
   },
-  disabledCard: {
-    opacity: 0.42,
-  },
   titleTop: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -781,9 +771,6 @@ const styles = StyleSheet.create({
     paddingVertical: 6,
     alignItems: 'center',
     justifyContent: 'center',
-  },
-  variantDisabled: {
-    opacity: 0.4,
   },
   variantPoints: {
     fontFamily: fonts.label,

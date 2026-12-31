@@ -10,11 +10,17 @@ import {
 import { SafeAreaView } from 'react-native-safe-area-context';
 import Svg, { Circle, Path } from 'react-native-svg';
 
+import { ACCENTS } from '../accents';
 import {
   COUNTERS,
   SIMPATIA_COUNTER,
   STAT_COUNTERS,
 } from '../counters';
+import {
+  MISSION_BOXES,
+  type MissionBoxId,
+  type MissionBoxSelection,
+} from '../missions';
 import { getPlayerConfig } from '../players';
 import type { Property } from '../properties';
 import { colors, fonts, withAlpha } from '../theme';
@@ -45,7 +51,9 @@ interface CountersScreenProps {
   propertyMenuOpen: boolean;
   modifiersOpen: boolean;
   victorySelection: VictorySelection;
+  missionBoxes: MissionBoxSelection;
   onToggleModifiers: () => void;
+  onToggleMissionBox: (id: MissionBoxId) => void;
   onChange: (key: CounterKey, value: number) => void;
   onOpenPropertyMenu: () => void;
   onPlayerChange: () => void;
@@ -190,7 +198,9 @@ export function CountersScreen({
   propertyMenuOpen,
   modifiersOpen,
   victorySelection,
+  missionBoxes,
   onToggleModifiers,
+  onToggleMissionBox,
   onChange,
   onOpenPropertyMenu,
   onPlayerChange,
@@ -218,6 +228,74 @@ export function CountersScreen({
     }, 90);
     return () => clearTimeout(timer);
   }, [modifiersOpen]);
+
+  const renderMisionesSide = () => {
+    const violet = ACCENTS.violet;
+
+    return (
+      <View style={styles.missionBoxes} testID="mission-boxes">
+        <View style={styles.missionBoxesHeader}>
+          <View style={styles.missionBoxesRule} />
+          <Text
+            style={styles.missionBoxesTitle}
+            numberOfLines={1}
+            maxFontSizeMultiplier={1.1}
+          >
+            CUADROS
+          </Text>
+          <View style={styles.missionBoxesRule} />
+        </View>
+
+        <View style={styles.missionBoxesGrid}>
+          {MISSION_BOXES.map((box) => {
+            const active = missionBoxes[box.id];
+
+            return (
+              <Pressable
+                key={box.id}
+                onPress={() => onToggleMissionBox(box.id)}
+                accessibilityRole="checkbox"
+                accessibilityLabel={`${box.label}, cuadro de misión`}
+                accessibilityState={{ checked: active }}
+                aria-checked={active}
+                testID={`mission-box-${box.id}`}
+                style={({ pressed }) => [
+                  styles.missionBox,
+                  compact && styles.missionBoxCompact,
+                  tiny && styles.missionBoxTiny,
+                  active
+                    ? {
+                        backgroundColor: violet.pip,
+                        borderColor: violet.title,
+                        shadowColor: violet.glow,
+                      }
+                    : {
+                        backgroundColor: withAlpha(violet.crestBottom, 0.7),
+                        borderColor: withAlpha(violet.edge, 0.5),
+                      },
+                  active && styles.missionBoxActive,
+                  pressed && styles.missionBoxPressed,
+                ]}
+              >
+                <Text
+                  style={[
+                    styles.missionBoxLabel,
+                    compact && styles.missionBoxLabelCompact,
+                    tiny && styles.missionBoxLabelTiny,
+                    { color: active ? '#1D1029' : '#C9AFDF' },
+                  ]}
+                  numberOfLines={2}
+                  maxFontSizeMultiplier={1.05}
+                >
+                  {box.label.toUpperCase()}
+                </Text>
+              </Pressable>
+            );
+          })}
+        </View>
+      </View>
+    );
+  };
 
   const renderMisionesExtra = () => (
     <View style={styles.nestedRow}>
@@ -482,6 +560,7 @@ export function CountersScreen({
                             : undefined
                       }
                       automated={isVictory}
+                      sideContent={isMissions ? renderMisionesSide() : undefined}
                     >
                       {isMissions ? renderMisionesExtra() : null}
                     </CounterCard>
@@ -843,6 +922,77 @@ const styles = StyleSheet.create({
     gap: 6,
     marginTop: 4,
     marginBottom: 4,
+  },
+  missionBoxes: {
+    flex: 1,
+    minWidth: 0,
+  },
+  missionBoxesHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 5,
+    marginBottom: 5,
+  },
+  missionBoxesRule: {
+    flex: 1,
+    height: 1,
+    backgroundColor: 'rgba(196, 163, 220, 0.34)',
+  },
+  missionBoxesTitle: {
+    fontFamily: fonts.label,
+    fontSize: 7,
+    letterSpacing: 1.3,
+    color: '#D6C0EA',
+    textAlign: 'center',
+  },
+  missionBoxesGrid: {
+    flexDirection: 'row',
+    flexWrap: 'wrap',
+    justifyContent: 'space-between',
+    rowGap: 5,
+  },
+  missionBox: {
+    width: '48.4%',
+    height: 40,
+    borderRadius: 9,
+    borderWidth: 1.1,
+    alignItems: 'center',
+    justifyContent: 'center',
+    paddingHorizontal: 3,
+  },
+  missionBoxCompact: {
+    height: 36,
+    borderRadius: 8,
+  },
+  missionBoxTiny: {
+    height: 33,
+    borderRadius: 7,
+  },
+  missionBoxActive: {
+    shadowOpacity: 0.55,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 0 },
+    elevation: 4,
+  },
+  missionBoxPressed: {
+    opacity: 0.82,
+    transform: [{ scale: 0.96 }],
+  },
+  missionBoxLabel: {
+    fontFamily: fonts.label,
+    fontSize: 8.1,
+    lineHeight: 10.5,
+    letterSpacing: 0.45,
+    textAlign: 'center',
+    includeFontPadding: false,
+  },
+  missionBoxLabelCompact: {
+    fontSize: 7.7,
+    letterSpacing: 0.35,
+  },
+  missionBoxLabelTiny: {
+    fontSize: 7.1,
+    letterSpacing: 0.25,
   },
   nestedRow: {
     flexDirection: 'row',

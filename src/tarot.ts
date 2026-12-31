@@ -24,6 +24,29 @@ export interface TarotCategory {
   cards: TarotCard[];
 }
 
+/** Figuras de los palos menores: Rey, Caballero, Sota y Reina. */
+export type TarotRank = 'rey' | 'caballero' | 'sota' | 'reina';
+
+const TAROT_RANKS: Record<string, TarotRank> = {
+  rey: 'rey',
+  caballero: 'caballero',
+  sota: 'sota',
+  reina: 'reina',
+};
+
+/** Devuelve el rango de una figura o `null` si la marca no es una figura. */
+export function getTarotRank(mark: string): TarotRank | null {
+  return TAROT_RANKS[mark.trim().toLowerCase()] ?? null;
+}
+
+/** Nombre accesible de cada icono de rango. */
+export const TAROT_RANK_LABELS: Record<TarotRank, string> = {
+  rey: 'Corona de rey',
+  caballero: 'Armadura de caballero',
+  sota: 'Mensaje de sota',
+  reina: 'Corona de reina',
+};
+
 /**
  * Baraja del DLC taroc: 5 palos y 78 cartas en el orden indicado por el
  * usuario (22 arcanos mayores + 14 cartas por cada palo menor).

@@ -1,6 +1,6 @@
 # Dungeon Deals · Contadores de la mazmorra
 
-Aplicación móvil hecha con **Expo SDK 58** y **React Native**, compatible con **Android**, **iPhone** y **Expo Go**. El recorrido empieza eligiendo **jugador (1–5)**, sigue en una **sala principal** con tres botones —**Contadores**, **DLC taroc** y **Jugabilidad**— y reúne en un solo lugar los contadores de la partida, los títulos que dan puntos de victoria, las reglas de las ciudades, las 78 cartas del tarot y la explicación completa del combate.
+Aplicación móvil hecha con **Expo SDK 58** y **React Native**, compatible con **Android**, **iPhone** y **Expo Go**. El recorrido empieza eligiendo **jugador (1–5)**, sigue en una **sala principal** con tres botones —**Contadores**, **DLC taroc** y **Jugabilidad**— y reúne en un solo lugar los contadores de la partida, los cuadros de misión, los títulos que dan puntos de victoria, las reglas de las ciudades, las 78 cartas del tarot, la explicación completa del combate y la guía de cartas principales y secundarias.
 
 ![Dungeon Deals · sala principal](capturas/02-sala-principal.png)
 
@@ -64,9 +64,9 @@ Tres botones, en este orden:
 
 1. **Contadores** — abre la pantalla de contadores de la partida.
 2. **DLC taroc** — abre las 5 categorías y las 78 cartas del tarot.
-3. **Jugabilidad** — abre las reglas; dentro está **Combate**.
+3. **Jugabilidad** — abre las reglas; dentro están **Combate** (`1*`) y **Cartas** (`2*`).
 
-La barra superior muestra el jugador activo y el botón **CAMBIAR**, que vuelve a la selección de jugador. En Android, el botón físico «atrás» recorre el mismo camino: Contadores → Sala, DLC taroc → Sala, Jugabilidad → Sala y Sala → Selección de jugador.
+La barra superior muestra el jugador activo y el botón **CAMBIAR**, que vuelve a la selección de jugador. En Android, el botón físico «atrás» recorre el mismo camino: Contadores → Sala, DLC taroc → Sala, Jugabilidad → Sala (y dentro de Jugabilidad, Cartas o Combate → lista de temas) y Sala → Selección de jugador.
 
 ### 3 · Contadores
 
@@ -76,13 +76,28 @@ Seis barras principales, cada una con su placa, su color, su escudo y sus marcas
 | --- | --- | --- |
 | **Vueltas** | 0–15 | Flechas − / +. |
 | **Stops** | 0–5 | Flechas − / +. |
-| **Misiones exitosas** | 0–10 | Incluye dentro **Simpatía** y el desplegable **Ciudades**. |
+| **Misiones exitosas** | 0–10 | Tarjeta dividida en dos mitades: a la izquierda el contador 0–10; a la derecha los **4 cuadros de misión** (Two crowns, Dark night, New lands, Tortuga). Debajo, **Simpatía** y el desplegable **Ciudades**. |
 | **Propiedades** | 0–15 | El título de la barra siempre dice `PROPIEDADES`; al tocarlo se abre la lista de las 10 propiedades. |
 | **Esbirros derrotados** | 0–10 | Flechas − / +. |
 | **Puntos de victoria** | 0–5 | **Automático**: no tiene flechas; muestra `AUTO` y la fracción `PV / 5`. Sale de los títulos iluminados. |
 
 - Las flechas se desactivan al llegar al mínimo o al máximo y los clics forzados no alteran el valor.
 - Debajo de cada barra hay marcas que se encienden según el valor (las de Puntos de victoria son 5, una por punto).
+
+#### Cuadros de misión (mitad derecha de Misiones exitosas)
+
+La tarjeta morada de **Misiones exitosas** está dividida en dos mitades por una línea vertical: la izquierda conserva el contador 0–10 con sus flechas, su escudo y sus marcas; la derecha contiene una rejilla de **4 cuadros seleccionables**, más alta que antes para que todo quepa:
+
+| Cuadro | Nombre visible | Estado |
+| --- | --- | --- |
+| `two-crowns` | **TWO CROWNS** | Se enciende o se apaga al tocarlo. |
+| `dark-night` | **DARK NIGHT** | Se enciende o se apaga al tocarlo. |
+| `new-lands` | **NEW LANDS** | Se enciende o se apaga al tocarlo. |
+| `tortuga` | **TORTUGA** | Se enciende o se apaga al tocarlo. |
+
+- Tocar un cuadro lo **ilumina** (fondo violeta claro y texto oscuro) y tocarlo de nuevo lo **apaga**; cada uno es independiente de los demás.
+- Los cuadros **no modifican** el contador numérico de Misiones exitosas ni la Simpatía.
+- Se guardan en `@dungeon-deals/missions/v1`, se conservan al recargar y **se apagan todos al reiniciar**.
 
 #### Simpatía y Ciudades (dentro de Misiones exitosas)
 
@@ -103,7 +118,9 @@ Seis barras principales, cada una con su placa, su color, su escudo y sus marcas
 
 #### Puntos de victoria y títulos
 
-El contador de Puntos de victoria (0–5) se abre tocando su título y muestra la **sumatoria de títulos iluminados**: «El juego gana sumando 5 puntos de victoria». Cada jugador puede obtener cada título **1 vez por partida** (no se pueden repetir los títulos). Tocar un título lo ilumina o lo apaga; los iluminados suman sus PV en la barra principal. Si iluminar un título superara los 5 PV, ese título queda bloqueado hasta apagar otro.
+El contador de Puntos de victoria (0–5) se abre tocando su título y muestra la **sumatoria de títulos iluminados**: «El juego gana sumando 5 puntos de victoria». Cada jugador puede obtener cada título **1 vez por partida** (no se pueden repetir los títulos). Tocar un título lo ilumina o lo apaga; los iluminados suman sus PV en la barra principal.
+
+**El exceso no bloquea títulos:** ningún título se desactiva aunque la suma supere 5 PV; todos se pueden iluminar. La barra y el contador siempre marcan como máximo **5** (si la suma real es 6, 7, 9…, marcan 5). Cuando hay exceso, el resumen del desplegable añade una línea dorada que lo aclara, por ejemplo «Títulos iluminados: 6 PV · el contador marca 5». Al apagar títulos, el contador baja según la suma real que quede.
 
 | Título | Cómo se consigue | PV |
 | --- | --- | --- |
@@ -118,7 +135,7 @@ El contador de Puntos de victoria (0–5) se abre tocando su título y muestra l
 | **Explorador** | Pasa por la casilla de salida 4 veces. | +1 |
 | **Contrabandista** | Vende 3 objetos en el mercado negro. | +1 |
 
-Al llegar a 5 PV el desplegable anuncia **¡VICTORIA!**. Los títulos iluminados se guardan y se vuelven a cargar al abrir la app; la barra principal siempre refleja su suma.
+Al llegar a 5 PV (suma exacta o con exceso) el desplegable anuncia **¡VICTORIA!**. Los títulos iluminados se guardan y se vuelven a cargar al abrir la app; la barra principal siempre refleja su suma con tope en 5.
 
 #### Modificadores
 
@@ -129,7 +146,7 @@ El botón **Modificadores** (al final de la pantalla de contadores) despliega un
 
 #### Reiniciar
 
-El botón **Reiniciar** pide confirmación antes de actuar. El diálogo avisa de que **Vueltas, Stops, Misiones exitosas, Simpatía, Propiedades, Esbirros derrotados, Puntos de victoria, Ataque, Defensa y Movimiento** vuelven a 0 y de que se **apagan los títulos de victoria**; el jugador y la propiedad elegida se conservan. Cancelar no cambia nada.
+El botón **Reiniciar** pide confirmación antes de actuar. El diálogo avisa de que **Vueltas, Stops, Misiones exitosas, Simpatía, Propiedades, Esbirros derrotados, Puntos de victoria, Ataque, Defensa y Movimiento** vuelven a 0 y de que se **apagan los títulos de victoria y los cuadros de misión Two crowns, Dark night, New lands y Tortuga**; el jugador y la propiedad elegida se conservan. Cancelar no cambia nada (ni los cuadros encendidos).
 
 ### 4 · DLC taroc
 
@@ -145,9 +162,20 @@ Cinco cuadros seleccionables; cada uno abre su lista de cartas con marca, nombre
 
 En total **5 palos · 78 cartas**. Los textos de efectos se tomaron tal cual del documento original, con corrección ligera de tildes, mayúsculas y espaciado. La pantalla es de consulta: no modifica contadores. Desde la lista de cartas se vuelve a los cinco cuadros y desde ahí a la sala principal.
 
+**Iconos de las figuras:** en los cuatro palos menores (Copas, Bastos, Oros y Espadas), las 4 figuras de cada palo llevan un icono propio dentro de la placa de la marca, encima del texto:
+
+| Figura | Icono | Etiqueta accesible |
+| --- | --- | --- |
+| **Rey** | Corona de rey (con cruz y tres joyas) | Corona de rey |
+| **Caballero** | Armadura con hombreras y yelmo | Armadura de caballero |
+| **Sota** | Mensaje (sobre cerrado) | Mensaje de sota |
+| **Reina** | Corona de reina (distinta de la del rey: tres puntas con perlas, sin cruz) | Corona de reina |
+
+Las cartas del As al 10 y los Arcanos Mayores no llevan icono de rango; la placa con el icono es un poco más alta para que el nombre quepa completo (incluido «Caballero»).
+
 ### 5 · Jugabilidad → Combate
 
-**Jugabilidad** muestra el tema **1\* Combate**; al tocarlo se abre su descripción completa:
+**Jugabilidad** muestra dos temas: **1\* Combate** y **2\* Cartas**. Al tocar **Combate** se abre su descripción completa:
 
 - **Al desarrollar un combate:**
   1. El jugador que tenga el turno tendrá la ventaja y atacará de primero.
@@ -160,6 +188,38 @@ En total **5 palos · 78 cartas**. Los textos de efectos se tomaron tal cual del
 - **Ejemplos:**
   - **Batalla vs un esbirro (esqueleto):** el caballero lanza el dado de PRESICIÓN → **D12 = 8** frente a una **defensa del esqueleto de 5** → pasa, ataque efectivo. Daño fijo + modificador por esbirro: **3 de daño fijo + D4 = 4 → 7 de daño total**. Vida del esqueleto: 5 → **muere**.
   - **Batalla vs otro jugador (marqués oscuro):** el caballero lanza el dado de PRESICIÓN → **D12 = 4** frente a una **defensa del marqués oscuro de 6** → no pasa, ataque inefectivo. El marqués contraataca con **4 de daño fijo**; vida del caballero: 15, decide utilizar 1 PArm. **Termina la batalla.**
+
+### 6 · Jugabilidad → Cartas
+
+El tema **2\* Cartas** (debajo de Combate) abre la guía «Cartas · principales y secundarias». Tiene tres bloques:
+
+#### Principales
+
+«Las cartas principales son:» **Hechizos, Objetos, Tesoros, Trampas, Fogata, Misiones y Territorios**, cada uno con su icono.
+
+#### Elementos de las cartas principales
+
+«Dentro de las cartas principales podemos ver ciertos elementos que describen sus funciones.» Cada elemento se explica con su dibujo real:
+
+- **Puntos de conjuro (Hechizos):** icono **azul redondeado** con un número dentro que indica cuántos puntos de conjuro se necesitan (el ejemplo muestra `3`).
+- **Espacios libres (Objetos y ciertas cartas):** cada jugador cuenta con **5 espacios de carta**. El icono son **3 mini cartas en blanco** una al lado de la otra; las blancas son espacios libres y las grises los espacios que ocupa la carta:
+
+  | Espacios | Mini cartas |
+  | --- | --- |
+  | **0 espacios** | 3 blancas |
+  | **1 espacio** | 2 blancas + 1 gris |
+  | **2 espacios** | 1 blanca + 2 grises |
+  | **3 espacios** | 3 grises |
+
+- **Trampas:** icono de una **trampa de oso** con un número dentro (el ejemplo muestra `3`); ese número indica las **chances** que tiene un jugador para tratar de evitar la trampa.
+- **Dirección y rango (todas las cartas principales):** un **rombo** con un número dentro indica la cantidad de casillas que tiene efecto la carta; un **círculo** indica que **no tiene límite**. Las **flechas** a izquierda y derecha indican si se puede dirigir en una dirección o en **ambas a la vez**. La guía muestra dos ejemplos dibujados: «Rango 3 · Ambas direcciones» (rombo entre dos flechas) y «Sin límite · Una dirección» (círculo con una flecha).
+- **Fogata:** se lanza una moneda; dependiendo del lanzamiento sale una carta **buena** o una carta **mala**.
+- **Misiones:** se adquieren en las **ciudades** y hay que pasar sus condiciones para ganar **simpatía**.
+- **Territorios:** las cartas indican sus **precios**.
+
+#### Secundarias
+
+**Personajes, Jefes y Esbirros**: «Son las cartas que indican **estadísticas y habilidades**». Cada clase tiene su icono (caballero, corona de jefe y calavera con cuernos) y se resumen las dos etiquetas: **ESTADÍSTICAS** y **HABILIDADES**.
 
 ### Estilo y diseño
 
@@ -193,7 +253,7 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 | --- | --- |
 | ![Selección de jugador](capturas/01-seleccion-jugador.png) | ![Sala principal](capturas/02-sala-principal.png) |
 
-| Contadores en partida | Títulos de victoria |
+| Contadores en partida (cuadros de misión encendidos) | Títulos de victoria con exceso (6 PV reales, contador 5) |
 | --- | --- |
 | ![Contadores](capturas/03-contadores.png) | ![Títulos de victoria](capturas/04-titulos-victoria.png) |
 
@@ -209,21 +269,33 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 | --- | --- |
 | ![DLC taroc](capturas/09-dlc-taroc.png) | ![Arcanos Mayores](capturas/10-tarot-arcanos.png) |
 
-| Copas | Jugabilidad |
+| Copas: Rey, Caballero, Sota y Reina con su icono | Jugabilidad: Combate y Cartas |
 | --- | --- |
-| ![Copas](capturas/11-tarot-copas.png) | ![Jugabilidad](capturas/12-jugabilidad.png) |
+| ![Copas con iconos de rango](capturas/11-tarot-copas.png) | ![Jugabilidad](capturas/12-jugabilidad.png) |
 
 | Combate | Ejemplos de combate |
 | --- | --- |
 | ![Combate](capturas/13-combate.png) | ![Ejemplos de combate](capturas/14-combate-ejemplos.png) |
 
+| Cartas · portada y principales | Cartas · puntos de conjuro, espacios libres y trampas |
+| --- | --- |
+| ![Cartas](capturas/15-cartas.png) | ![Cartas: elementos](capturas/16-cartas-elementos.png) |
+
+| Cartas · dirección y rango | Cartas · secundarias |
+| --- | --- |
+| ![Cartas: dirección y rango](capturas/17-cartas-rango.png) | ![Cartas: secundarias](capturas/18-cartas-secundarias.png) |
+
 | Confirmar reinicio | Vista compacta 360 × 640 |
 | --- | --- |
-| ![Confirmar reinicio](capturas/15-confirmar-reinicio.png) | ![Vista compacta](capturas/16-compacto-360x640.png) |
+| ![Confirmar reinicio](capturas/19-confirmar-reinicio.png) | ![Vista compacta](capturas/20-compacto-360x640.png) |
 
-| Modificadores en 360 × 640 |
+| Modificadores en 360 × 640 | Tarot con iconos de rango en 360 × 640 |
+| --- | --- |
+| ![Modificadores compactos](capturas/21-modificadores-360x640.png) | ![Tarot compacto](capturas/22-tarot-copas-360x640.png) |
+
+| Cartas en 360 × 640 |
 | --- |
-| ![Modificadores compactos](capturas/17-modificadores-360x640.png) |
+| ![Cartas compactas](capturas/23-cartas-360x640.png) |
 
 ## Detalles técnicos
 
@@ -231,12 +303,13 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 - 100 % compatible con **Expo Go** (no requiere desarrollo nativo ni prebuild).
 - Persistencia con `@react-native-async-storage/async-storage`:
   - `@dungeon-deals/counters/v3`: `vueltas`, `stops`, `misiones`, `simpatia`, `propiedades`, `esbirros`, `puntos_victoria`, `ataque`, `defensa` y `movimiento`.
-  - `@dungeon-deals/victory/v1`: los títulos iluminados y la variante elegida de Héroe Legendario.
+  - `@dungeon-deals/victory/v1`: los títulos iluminados y la variante elegida de Héroe Legendario (pueden sumar más de 5 PV).
+  - `@dungeon-deals/missions/v1`: los 4 cuadros de misión encendidos (`two-crowns`, `dark-night`, `new-lands`, `tortuga`); si ninguno está encendido se borra la clave.
   - `@dungeon-deals/property/v1`: la propiedad seleccionada.
   - `@dungeon-deals/player/v1`: el jugador activo.
   - **Migración desde v2:** si solo existen datos de `@dungeon-deals/counters/v2`, se cargan `simpatia` como Simpatía interior, `espada` → `ataque`, `escudo` → `defensa` y `flecha` → `movimiento`; el resto de contadores nuevos empieza en 0.
-- Navegación con estado de React (sin librerías de navegación): `player | hub | counters | property | tarot | gameplay`, con `tarotCategory`, `combatOpen`, `modifiersOpen`, `menuVisible` y `resetVisible`. En Android, el botón físico «atrás» sigue la jerarquía de pantallas y cierra los modales abiertos.
-- Los puntos de victoria nunca se editan a mano: se calculan como la suma de los títulos iluminados, con tope de 5 PV. Al cargar datos guardados se sanean títulos y variantes y se resincroniza el contador.
+- Navegación con estado de React (sin librerías de navegación): `player | hub | counters | property | tarot | gameplay`, con `tarotCategory`, `combatOpen`, `cardsOpen`, `modifiersOpen`, `menuVisible` y `resetVisible`. En Android, el botón físico «atrás» sigue la jerarquía de pantallas y cierra los modales abiertos (dentro de Jugabilidad, primero Cartas/Combate → lista de temas → Sala).
+- Los puntos de victoria nunca se editan a mano: se calculan como la suma de los títulos iluminados con tope en 5 PV (`getVictoryRawPoints` da la suma real y `getVictoryPoints` aplica `min(5, real)`). Ningún título se bloquea por exceso y los datos guardados conservan todos los títulos iluminados. Al cargar datos guardados se sanean títulos y variantes, se resincroniza el contador y se sanean los cuadros de misión.
 - Animaciones con la API `Animated` de React Native; háptica con `expo-haptics`; degradados con `expo-linear-gradient`; iconos, ornamentos, glifos de propiedades y los modificadores con `react-native-svg`.
 - Tipografías incluidas en el bundle: **Grenze Gotisch** (título y nombres de propiedad), **Cinzel** (etiquetas y textos) y **Cinzel Decorative** (números).
 - Icono, splash, icono adaptativo de Android, icono monocromo y favicon propios, generados en `assets/` con `sharp` y `opentype.js` a partir de un escudo con el número 20.
@@ -257,10 +330,11 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 │   └── generate-icons.mjs          # Generación de iconos de marca con sharp + opentype.js
 ├── src/
 │   ├── components/
+│   │   ├── CardsGuide.tsx          # Detalle «Jugabilidad → Cartas»: principales, elementos y secundarias
 │   │   ├── CitiesDialog.tsx        # Desplegable «Ciudades» con reglas y Simpatía actual
-│   │   ├── CounterCard.tsx         # Barra-contador (manual o automática) con escudo, número y marcas
-│   │   ├── CountersScreen.tsx      # Pantalla de contadores, Simpatía, PV y Modificadores
-│   │   ├── GameplayScreen.tsx      # «Jugabilidad» y descripción completa de «Combate»
+│   │   ├── CounterCard.tsx         # Barra-contador (manual o automática) con escudo, número, marcas y mitad derecha opcional
+│   │   ├── CountersScreen.tsx      # Pantalla de contadores, cuadros de misión, Simpatía, PV y Modificadores
+│   │   ├── GameplayScreen.tsx      # «Jugabilidad»: lista de temas, «Combate» y «Cartas»
 │   │   ├── HubScreen.tsx           # Sala principal con los tres botones
 │   │   ├── MedievalBackdrop.tsx    # Fondo SVG: muro de piedra, arco, luz y viñeta
 │   │   ├── PlayerBar.tsx           # Barra del jugador activo con «CAMBIAR»
@@ -272,18 +346,19 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 │   │   ├── ResetDialog.tsx         # Modal de confirmación para reiniciar
 │   │   ├── ScreenTopBar.tsx        # Barra superior de las pantallas interiores
 │   │   ├── StatCounterCard.tsx     # Tarjeta de Ataque, Defensa o Movimiento (−8 a 8)
-│   │   ├── TarotScreen.tsx         # «DLC taroc»: categorías y listas de cartas
+│   │   ├── TarotScreen.tsx         # «DLC taroc»: categorías, listas de cartas e iconos de Rey/Caballero/Sota/Reina
 │   │   ├── Torch.tsx               # Antorcha SVG con resplandor animado
-│   │   └── VictoryMenu.tsx         # «Puntos de victoria»: títulos iluminables
+│   │   └── VictoryMenu.tsx         # «Puntos de victoria»: títulos iluminables sin bloqueos y aviso de exceso
 │   ├── accents.ts                  # Paletas de color (oro, ascua, violeta, musgo, marea, piedra)
 │   ├── counters.ts                 # Barras, Simpatía, Modificadores y límites
+│   ├── missions.ts                 # Cuadros de misión: Two crowns, Dark night, New lands y Tortuga
 │   ├── players.ts                  # Jugadores 1–5 y sus colores
 │   ├── properties.ts               # Las 10 propiedades, su impuesto, copias, glifos y reglas
-│   ├── storage.ts                  # Carga/guardado en AsyncStorage y migración v2 → v3
-│   ├── tarot.ts                    # 5 palos y las 78 cartas del tarot
+│   ├── storage.ts                  # Carga/guardado en AsyncStorage (incluidos los cuadros de misión) y migración v2 → v3
+│   ├── tarot.ts                    # 5 palos, las 78 cartas del tarot y los rangos Rey/Caballero/Sota/Reina
 │   ├── theme.ts                    # Colores y fuentes
 │   ├── types.ts                    # Tipos compartidos
-│   └── victory.ts                  # Títulos de victoria, puntos, tope de 5 y saneado
+│   └── victory.ts                  # Títulos de victoria, suma real, tope de 5 y saneado sin bloqueos
 ├── assets/                         # Iconos, splash y favicon
 └── package.json
 ```
@@ -307,25 +382,27 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 - `npx tsc --noEmit`: sin errores.
 - `npx expo-doctor`: 19/20 comprobaciones superadas. El único aviso indica que no puede confirmar que `.expo/` esté ignorado por Git (la carpeta de trabajo no es un repositorio Git); `.expo/` sí figura en `.gitignore`.
 - `npx expo export --platform android`, `--platform ios` y `--platform web`: bundles de producción generados correctamente.
-- Prueba funcional automatizada con Chrome móvil (Playwright), **405 comprobaciones superadas y 0 fallos**, en 390 × 844, 360 × 640, 375 × 667, 390 × 780 y 1280 × 800:
+- Prueba funcional automatizada con Chrome móvil (Playwright), **602 comprobaciones superadas y 0 fallos**, en 390 × 844, 360 × 640, 375 × 667, 390 × 780 y 1280 × 800:
   - **Flujo:** selección → sala principal → Contadores / DLC taroc / Jugabilidad; «CAMBIAR» vuelve a la selección; cada pantalla regresa a su padre y el jugador y su color se mantienen.
   - **Contadores:** las 6 barras con títulos correctos; rangos Vueltas 0–15, Stops 0–5, Misiones exitosas 0–10, Propiedades 0–15, Esbirros derrotados 0–10, con flechas bloqueadas en mínimo y máximo y clics forzados sin efecto.
+  - **Misiones exitosas (cuadros):** la tarjeta está dividida en dos mitades (contador a la izquierda; rejilla 2×2 de cuadros a la derecha); los 4 cuadros Two crowns, Dark night, New lands y Tortuga se encienden y se apagan de forma independiente sin alterar el contador ni la Simpatía; se comprueba su ajuste en 360 × 640 y que se conservan al recargar y se apagan al reiniciar.
   - **Simpatía:** rango −5 a 5 con bloqueo en ambos extremos, sin alterar Misiones exitosas; el desplegable Ciudades muestra las 4 reglas y el estado correcto para cada valor (menos de 2, 2–3 y 4 o más).
-  - **Puntos de victoria:** introducción, regla de una vez por partida, los 10 títulos con su descripción y PV, 10 tarjetas + 2 variantes de Héroe Legendario; iluminar, apagar, cambiar de variante sin acumular, bloqueo al superar 5, anuncio de ¡VICTORIA! y suma reflejada en la barra principal.
+  - **Puntos de victoria:** introducción, regla de una vez por partida, los 10 títulos con su descripción y PV, 10 tarjetas + 2 variantes de Héroe Legendario; iluminar, apagar, cambiar de variante sin acumular; **sin ningún título deshabilitado**; con 3 + 4 = 7 PV reales, 5 + 2 = 9, etc. el contador marca 5, se muestra el aviso «Títulos iluminados: N PV · el contador marca 5», se anuncia ¡VICTORIA! y al apagar títulos el contador baja según la suma real; el aviso de exceso cabe también en 360 × 640.
   - **Propiedades:** el título de la barra permanece fijo en `PROPIEDADES`; el menú lista las 10 propiedades, la selección abre su ficha, «CAMBIAR» recuerda la activa y «VOLVER» regresa a Contadores.
   - **Modificadores:** ocultos al inicio; el botón despliega Ataque (espada), Defensa (escudo) y Movimiento (silueta corriendo), con rangos −8 a 8, bloqueo en los extremos, plegado/desplegado con conservación de valores y auto-desplazamiento hasta el panel.
-  - **DLC taroc:** los 5 cuadros en orden (1\* a 5\*), 22 + 14 + 14 + 14 + 14 = 78 cartas, texto exacto de marca, nombre y efecto de cada carta, y navegación de vuelta.
+  - **DLC taroc:** los 5 cuadros en orden (1\* a 5\*), 22 + 14 + 14 + 14 + 14 = 78 cartas, texto exacto de marca, nombre y efecto de cada carta, y navegación de vuelta. En los 4 palos menores, cada fila de Rey, Caballero, Sota y Reina lleva su icono con la etiqueta accesible correcta (corona de rey, armadura de caballero, mensaje de sota, corona de reina), dentro de su fila, sin que el texto se corte (incluido «Caballero»); As–10 y Arcanos no llevan icono de rango.
   - **Jugabilidad → Combate:** reglas de combate, bloque contra jefes, ejemplos del esqueleto y del marqués oscuro, y vuelta a Jugabilidad y a la sala.
-  - **Persistencia, migración y reinicio:** recarga con todos los contadores, Simpatía, modificadores, títulos y propiedad; migración desde `counters/v2` (incluida `flecha` → `movimiento`); cancelar reinicio no cambia nada; confirmar deja todo en 0, apaga los títulos, conserva jugador y propiedad, y persiste.
+  - **Jugabilidad → Cartas:** el ítem 2\* Cartas abre su detalle con Principales (Hechizos, Objetos, Tesoros, Trampas, Fogata, Misiones y Territorios), Elementos y Secundarias; se comprueba el icono azul redondeado de puntos de conjuro con su número, las 4 filas de espacios libres con los colores reales de las 3 mini cartas (3/0, 2/1, 1/2, 0/3 blancas/grises), la trampa de oso con número, el rombo con número y el círculo sin límite, las flechas de una y ambas direcciones, la moneda de la fogata, las misiones en ciudades, los precios de territorios y las fichas de Personajes, Jefes y Esbirros; vuelta con el botón inferior y con la flecha, y sin desbordamientos en los 5 tamaños.
+  - **Persistencia, migración y reinicio:** recarga con todos los contadores, Simpatía, modificadores, títulos, cuadros de misión y propiedad; migración desde `counters/v2` (incluida `flecha` → `movimiento`); saneado de `missions/v1` con datos corruptos; cancelar reinicio no cambia nada (conserva cuadros encendidos); confirmar deja todo en 0, apaga los títulos y los 4 cuadros, conserva jugador y propiedad, y persiste (se borran `victory/v1` y `missions/v1`).
   - **Vistas:** sin desbordamiento horizontal en las cuatro pantallas principales y en todos los tamaños; diálogos de Ciudades y Títulos dentro de la pantalla; panel de Modificadores visible tras desplegarse incluso en 360 × 640.
   - **Cero errores de consola** en todo el recorrido.
 - QR regenerado con corrección de errores alta y verificado con decodificador: coincide exactamente con el enlace del túnel activo.
-- Manifiestos y bundles de Android e iOS descargados a través del túnel: respuesta 200 con la app **Dungeon Deals**, runtime `exposdk:58.0.0` y los identificadores de las pantallas nuevas (`hub-screen`, `counters-screen`, `tarot-screen`, `gameplay-screen`, `combat-detail`, `cities-dialog`, `victory-menu`…).
+- Manifiestos y bundles de Android e iOS descargados a través del túnel: respuesta 200 con la app **Dungeon Deals**, runtime `exposdk:58.0.0` y los identificadores de las pantallas y funciones nuevas (`hub-screen`, `counters-screen`, `tarot-screen`, `gameplay-screen`, `combat-detail`, `cards-detail`, `mission-boxes`, `tarot-rank-caballero`, `cards-slots-icon-2`, `victory-menu-excess`…).
 
 ## Notas
 
-- Los valores siempre se mantienen dentro de su rango (0–15, 0–5, 0–10, −5–5, −8–8) incluso si se manipula el almacenamiento local; Puntos de victoria se recalcula desde los títulos y nunca supera 5.
-- El botón «Reiniciar» solo actúa tras confirmar en el diálogo y no borra al jugador ni la propiedad seleccionada.
-- Los títulos de victoria se pueden desmarcar en cualquier momento; al reiniciar se apagan todos.
+- Los valores siempre se mantienen dentro de su rango (0–15, 0–5, 0–10, −5–5, −8–8) incluso si se manipula el almacenamiento local. Los títulos de victoria pueden sumar más de 5 PV reales, pero el contador de Puntos de victoria se recalcula desde los títulos y **nunca muestra más de 5**.
+- El botón «Reiniciar» solo actúa tras confirmar en el diálogo y no borra al jugador ni la propiedad seleccionada; sí apaga los 4 cuadros de misión.
+- Los títulos de victoria y los cuadros de misión se pueden marcar y desmarcar en cualquier momento; al reiniciar se apagan todos.
 - Para borrar todos los datos locales basta con eliminar los datos de Expo Go o desinstalarla.
 - La prueba funcional se hizo en la vista web móvil y mediante exportación de los bundles nativos; no había un dispositivo físico conectado a este entorno.

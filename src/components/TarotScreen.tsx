@@ -14,10 +14,13 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { ACCENTS } from '../accents';
 import {
   getTarotCategory,
+  getTarotRank,
   TAROT_CARD_COUNT,
   TAROT_CATEGORIES,
+  TAROT_RANK_LABELS,
   type TarotCategoryId,
   type TarotGlyphName,
+  type TarotRank,
 } from '../tarot';
 import { colors, fonts, withAlpha } from '../theme';
 import type { CounterAccent } from '../types';
@@ -216,6 +219,184 @@ function TarotGlyph({
   );
 }
 
+/**
+ * Iconos de las figuras de los palos menores: corona de rey para el Rey,
+ * armadura para el Caballero, mensaje para la Sota y corona de reina para la
+ * Reina.
+ */
+function TarotRankIcon({
+  rank,
+  color,
+  accent,
+  size = 16,
+}: {
+  rank: TarotRank;
+  color: string;
+  accent: CounterAccent;
+  size?: number;
+}) {
+  const dark = '#2A150D';
+
+  if (rank === 'rey') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path
+          d="M5 16.2 L3.6 8 L8.2 11.2 L12 5.4 L15.8 11.2 L20.4 8 L19 16.2 Z"
+          fill={color}
+          stroke={dark}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+        <Path
+          d="M4.6 16.2 H19.4 V19.2 H4.6 Z"
+          fill={color}
+          stroke={dark}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <Path
+          d="M12 1.2 V4.6 M10.3 2.5 H13.7"
+          fill="none"
+          stroke={accent.edgeBright}
+          strokeWidth="1.5"
+          strokeLinecap="round"
+        />
+        <Circle cx="8.1" cy="13.7" r="0.95" fill={accent.edgeBright} />
+        <Circle cx="12" cy="14.4" r="1.05" fill={accent.edgeBright} />
+        <Circle cx="15.9" cy="13.7" r="0.95" fill={accent.edgeBright} />
+      </Svg>
+    );
+  }
+
+  if (rank === 'reina') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path
+          d="M5.2 16 L4.2 9.4 C6.2 11.4 8.4 11.4 10 9.6 L12 6.4 L14 9.6 C15.6 11.4 17.8 11.4 19.8 9.4 L18.8 16 Z"
+          fill={color}
+          stroke={dark}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+        <Path
+          d="M4.8 16 H19.2 V19.2 H4.8 Z"
+          fill={color}
+          stroke={dark}
+          strokeWidth="1.1"
+          strokeLinejoin="round"
+        />
+        <Circle
+          cx="4.2"
+          cy="8.2"
+          r="1.3"
+          fill={accent.edgeBright}
+          stroke={dark}
+          strokeWidth="0.7"
+        />
+        <Circle
+          cx="12"
+          cy="5.2"
+          r="1.5"
+          fill={accent.edgeBright}
+          stroke={dark}
+          strokeWidth="0.7"
+        />
+        <Circle
+          cx="19.8"
+          cy="8.2"
+          r="1.3"
+          fill={accent.edgeBright}
+          stroke={dark}
+          strokeWidth="0.7"
+        />
+        <Path
+          d="M12 13.1 L13.1 14.5 L12 15.9 L10.9 14.5 Z"
+          fill={dark}
+          fillOpacity="0.62"
+        />
+        <Circle cx="8.4" cy="14.5" r="0.75" fill={dark} fillOpacity="0.5" />
+        <Circle cx="15.6" cy="14.5" r="0.75" fill={dark} fillOpacity="0.5" />
+      </Svg>
+    );
+  }
+
+  if (rank === 'caballero') {
+    return (
+      <Svg width={size} height={size} viewBox="0 0 24 24">
+        <Path
+          d="M9 3.6 L6.2 5 L4.2 8.2 L6.8 9.6 V20.4 H17.2 V9.6 L19.8 8.2 L17.8 5 L15 3.6 C14.2 5.2 13.2 6 12 6 C10.8 6 9.8 5.2 9 3.6 Z"
+          fill={color}
+          stroke={dark}
+          strokeWidth="1.15"
+          strokeLinejoin="round"
+        />
+        <Path
+          d="M12 6.8 V19.6"
+          fill="none"
+          stroke={dark}
+          strokeOpacity="0.55"
+          strokeWidth="0.9"
+          strokeLinecap="round"
+        />
+        <Path
+          d="M8.2 12.4 H15.8 M8.2 15.4 H15.8"
+          fill="none"
+          stroke={dark}
+          strokeOpacity="0.45"
+          strokeWidth="0.85"
+          strokeLinecap="round"
+        />
+        <Circle cx="6.5" cy="7.8" r="0.85" fill={accent.edgeBright} />
+        <Circle cx="17.5" cy="7.8" r="0.85" fill={accent.edgeBright} />
+        <Path
+          d="M10.2 18.2 H13.8"
+          fill="none"
+          stroke={accent.edgeBright}
+          strokeWidth="1"
+          strokeLinecap="round"
+        />
+      </Svg>
+    );
+  }
+
+  // Sota: mensaje (sobre cerrado).
+  return (
+    <Svg width={size} height={size} viewBox="0 0 24 24">
+      <Path
+        d="M5 6 H19 C20.1 6 21 6.9 21 8 V16.4 C21 17.5 20.1 18.4 19 18.4 H5 C3.9 18.4 3 17.5 3 16.4 V8 C3 6.9 3.9 6 5 6 Z"
+        fill={color}
+        stroke={dark}
+        strokeWidth="1.15"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M4 7.6 L12 13.4 L20 7.6"
+        fill="none"
+        stroke={dark}
+        strokeWidth="1.15"
+        strokeLinecap="round"
+        strokeLinejoin="round"
+      />
+      <Path
+        d="M4.8 17.2 L9.4 12.8 M19.2 17.2 L14.6 12.8"
+        fill="none"
+        stroke={dark}
+        strokeOpacity="0.45"
+        strokeWidth="0.85"
+        strokeLinecap="round"
+      />
+      <Circle
+        cx="12"
+        cy="13.5"
+        r="1.7"
+        fill={accent.edgeBright}
+        stroke={dark}
+        strokeWidth="0.75"
+      />
+    </Svg>
+  );
+}
+
 function markFontSize(mark: string): number {
   if (mark.length <= 2) return 15;
   if (mark.length === 3) return 13;
@@ -320,6 +501,7 @@ export function TarotScreen({
                 <View style={styles.cardsList}>
                   {category.cards.map((card, index) => {
                     const longMark = card.mark.length > 5;
+                    const rank = getTarotRank(card.mark);
                     return (
                       <View
                         key={`${category.id}-${card.mark}-${card.name}`}
@@ -339,17 +521,37 @@ export function TarotScreen({
                               backgroundColor: accent.crestTop,
                               borderColor: accent.edge,
                             },
-                            longMark && styles.cardMarkLong,
+                            longMark && !rank && styles.cardMarkLong,
+                            rank && styles.cardMarkRank,
                           ]}
                         >
+                          {rank ? (
+                            <View
+                              style={styles.cardRankIcon}
+                              testID={`tarot-rank-${rank}`}
+                              accessibilityRole="image"
+                              accessibilityLabel={TAROT_RANK_LABELS[rank]}
+                            >
+                              <TarotRankIcon
+                                rank={rank}
+                                color={accent.title}
+                                accent={accent}
+                                size={17}
+                              />
+                            </View>
+                          ) : null}
                           <Text
                             style={[
                               styles.cardMarkText,
                               {
                                 color: accent.title,
-                                fontSize: longMark
-                                  ? markFontSize(card.mark)
-                                  : markFontSize(card.mark) + 0.6,
+                                fontSize:
+                                  rank === 'caballero'
+                                    ? 6.15
+                                    : longMark
+                                      ? markFontSize(card.mark)
+                                      : markFontSize(card.mark) + 0.6,
+                                letterSpacing: rank === 'caballero' ? 0.1 : 0.2,
                               },
                             ]}
                             numberOfLines={1}
@@ -812,6 +1014,19 @@ const styles = StyleSheet.create({
   },
   cardMarkLong: {
     paddingHorizontal: 1,
+  },
+  cardMarkRank: {
+    height: 56,
+    paddingTop: 3,
+    paddingBottom: 4,
+    justifyContent: 'center',
+    gap: 1,
+  },
+  cardRankIcon: {
+    width: 18,
+    height: 18,
+    alignItems: 'center',
+    justifyContent: 'center',
   },
   cardMarkText: {
     fontFamily: fonts.label,

@@ -14,6 +14,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { ACCENTS } from '../accents';
 import { colors, fonts, withAlpha } from '../theme';
 import { CardsBadge, CardsGuide } from './CardsGuide';
+import { Diamond } from './Diamond';
 import { MedievalBackdrop } from './MedievalBackdrop';
 import { ScreenTopBar } from './ScreenTopBar';
 
@@ -32,14 +33,6 @@ const COMBAT_ACCENT = ACCENTS.ember;
 const CARDS_ACCENT = ACCENTS.gold;
 const MOSS = ACCENTS.moss;
 const TIDE = ACCENTS.tide;
-
-function Diamond({ color, size = 6 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
-    </Svg>
-  );
-}
 
 function ChevronRight({ color, size = 8 }: { color: string; size?: number }) {
   return (

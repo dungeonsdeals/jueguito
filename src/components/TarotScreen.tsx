@@ -24,6 +24,7 @@ import {
 } from '../tarot';
 import { colors, fonts, withAlpha } from '../theme';
 import type { CounterAccent } from '../types';
+import { Diamond } from './Diamond';
 import { MedievalBackdrop } from './MedievalBackdrop';
 import { ScreenTopBar } from './ScreenTopBar';
 
@@ -32,14 +33,6 @@ interface TarotScreenProps {
   onSelectCategory: (id: TarotCategoryId) => void;
   onBackToCategories: () => void;
   onBackToHub: () => void;
-}
-
-function Diamond({ color, size = 6 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
-    </Svg>
-  );
 }
 
 function ChevronRight({ color, size = 8 }: { color: string; size?: number }) {

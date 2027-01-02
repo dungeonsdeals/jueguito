@@ -19,6 +19,7 @@ import {
   type PropertyId,
 } from '../properties';
 import { fonts } from '../theme';
+import { Diamond } from './Diamond';
 import { PropertyGlyph } from './PropertyGlyph';
 
 interface PropertyMenuProps {
@@ -53,14 +54,6 @@ function RowChevron({ color }: { color: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </Svg>
-  );
-}
-
-function Diamond({ color }: { color: string }) {
-  return (
-    <Svg width={6} height={6} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
     </Svg>
   );
 }

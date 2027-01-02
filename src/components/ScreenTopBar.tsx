@@ -3,20 +3,13 @@ import { Pressable, StyleSheet, Text, View } from 'react-native';
 import Svg, { Path } from 'react-native-svg';
 
 import { colors, fonts } from '../theme';
+import { Diamond } from './Diamond';
 
 interface ScreenTopBarProps {
   onBack: () => void;
   backLabel: string;
   backAccessibilityLabel: string;
   backTestID: string;
-}
-
-function Diamond({ size = 5, color }: { size?: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
-    </Svg>
-  );
 }
 
 function BackArrow({ color }: { color: string }) {
@@ -61,11 +54,11 @@ export function ScreenTopBar({
       </Pressable>
 
       <View style={styles.topBrand}>
-        <Diamond color={colors.goldDeep} />
+        <Diamond size={5} color={colors.goldDeep} />
         <Text style={styles.topBrandText} numberOfLines={1}>
           DUNGEON DEALS
         </Text>
-        <Diamond color={colors.goldDeep} />
+        <Diamond size={5} color={colors.goldDeep} />
       </View>
 
       <View style={styles.topSpacer} />

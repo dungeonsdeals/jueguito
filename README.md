@@ -10,7 +10,8 @@ El servidor está levantado con un túnel público de Expo. El código QR está 
 
 - **Imagen del QR:** [`dungeon-deals-qr.png`](dungeon-deals-qr.png)
 - **Página para escanear más cómodamente:** [`dungeon-deals-qr.html`](dungeon-deals-qr.html)
-- **Enlace del túnel:** `exp://3c0kpck-anonymous-8081.exp.direct`
+
+> **Nota:** el enlace del túnel (`exp://…exp.direct`) cambia en cada reinicio del servidor. El QR de arriba muestra el último túnel usado; si ya no funciona, ejecuta `iniciar.bat` y escanea el nuevo QR que aparece en la terminal.
 
 Pasos:
 
@@ -358,6 +359,7 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 │   │   ├── CitiesDialog.tsx        # Desplegable «Ciudades» con reglas y Simpatía actual
 │   │   ├── CounterCard.tsx         # Barra-contador (manual o automática) con escudo, número, marcas y mitad derecha opcional
 │   │   ├── CountersScreen.tsx      # Pantalla de contadores, botón Dados, cuadros de misión, Simpatía, PV y Modificadores
+│   │   ├── Diamond.tsx             # Rombo decorado compartido por todas las pantallas
 │   │   ├── DiceScreen.tsx          # «Dados»: resultado y botones D4, D6, D10, D12 y D20
 │   │   ├── GameplayScreen.tsx      # «Jugabilidad»: lista de temas, «Combate» y «Cartas»
 │   │   ├── HubScreen.tsx           # Sala principal con los cuatro botones
@@ -406,7 +408,7 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 ## Verificación realizada
 
 - `npx tsc --noEmit`: sin errores.
-- `npx expo-doctor`: 19/20 comprobaciones superadas. El único aviso indica que no puede confirmar que `.expo/` esté ignorado por Git (la carpeta de trabajo no es un repositorio Git); `.expo/` sí figura en `.gitignore`.
+- `npx expo-doctor`: 20/20 comprobaciones superadas.
 - `npx expo export --platform android`, `--platform ios` y `--platform web`: bundles de producción generados correctamente.
 - Prueba funcional automatizada con Chrome móvil (Playwright), **729 comprobaciones superadas y 0 fallos**, en 390 × 844, 360 × 640, 375 × 667, 390 × 780 y 1280 × 800:
   - **Flujo:** selección → sala principal (cuatro accesos: Contadores, DLC taroc, Jugabilidad y Dados) → cada pantalla; «CAMBIAR» vuelve a la selección; cada pantalla regresa a su padre y el jugador y su color se mantienen.

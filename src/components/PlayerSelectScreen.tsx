@@ -17,6 +17,7 @@ import { PLAYERS, getPlayerConfig } from '../players';
 import { colors, fonts, withAlpha } from '../theme';
 import type { PlayerNumber } from '../types';
 import { CounterArrowButton } from './CounterCard';
+import { Diamond } from './Diamond';
 import { MedievalBackdrop } from './MedievalBackdrop';
 import { PlayerCrest } from './PlayerCrest';
 import { Torch } from './Torch';
@@ -25,14 +26,6 @@ interface PlayerSelectScreenProps {
   player: PlayerNumber;
   onChangePlayer: (next: PlayerNumber) => void;
   onConfirm: () => void;
-}
-
-function Diamond({ size = 6, color }: { size?: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
-    </Svg>
-  );
 }
 
 function EnterArrow({ color }: { color: string }) {

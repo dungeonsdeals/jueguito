@@ -11,6 +11,7 @@ import Svg, { Circle, Path } from 'react-native-svg';
 import { ACCENTS } from '../accents';
 import { fonts, withAlpha } from '../theme';
 import type { CounterAccent } from '../types';
+import { Diamond } from './Diamond';
 
 const GOLD = ACCENTS.gold;
 const TIDE = ACCENTS.tide;
@@ -55,14 +56,6 @@ const SLOT_ROWS: { spaces: number; hint: string }[] = [
   { spaces: 2, hint: 'Una blanca y dos grises' },
   { spaces: 3, hint: 'Todas grises' },
 ];
-
-function Diamond({ color, size = 6 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
-    </Svg>
-  );
-}
 
 function Term({ children }: { children: React.ReactNode }) {
   return <Text style={styles.term}>{children}</Text>;

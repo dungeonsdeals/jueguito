@@ -20,6 +20,7 @@ import Svg, {
 
 import { fonts, withAlpha } from '../theme';
 import type { CardSize, CounterConfig } from '../types';
+import { Diamond } from './Diamond';
 
 const SHIELD_PATH =
   'M50 2 C62 7 74 9 89 10 L91 53 C91 75 73 92 50 104 C27 92 9 75 9 53 L11 10 C26 9 38 7 50 2 Z';
@@ -741,14 +742,6 @@ export function CounterCard({
         ) : null}
       </View>
     </View>
-  );
-}
-
-function Diamond({ size, color }: { size: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
-    </Svg>
   );
 }
 

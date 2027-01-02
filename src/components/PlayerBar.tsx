@@ -6,6 +6,7 @@ import Svg, { Path } from 'react-native-svg';
 import { getPlayerConfig } from '../players';
 import { fonts, withAlpha } from '../theme';
 import type { CardSize, PlayerNumber } from '../types';
+import { Diamond } from './Diamond';
 import { PlayerCrest } from './PlayerCrest';
 
 interface SizeConfig {
@@ -75,14 +76,6 @@ function SwapIcon({ size, color }: { size: number; color: string }) {
         strokeLinecap="round"
         strokeLinejoin="round"
       />
-    </Svg>
-  );
-}
-
-function Diamond({ size = 5, color }: { size?: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
     </Svg>
   );
 }

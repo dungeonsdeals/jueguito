@@ -24,6 +24,7 @@ import {
   type VictorySelection,
   type VictoryTitle,
 } from '../victory';
+import { Diamond } from './Diamond';
 
 interface VictoryMenuProps {
   visible: boolean;
@@ -44,14 +45,6 @@ function CloseIcon() {
         strokeWidth="1.8"
         strokeLinecap="round"
       />
-    </Svg>
-  );
-}
-
-function Diamond({ color, size = 6 }: { color: string; size?: number }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
     </Svg>
   );
 }

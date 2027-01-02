@@ -21,6 +21,7 @@ import {
 } from '../properties';
 import { colors, fonts } from '../theme';
 import type { CounterAccent } from '../types';
+import { Diamond } from './Diamond';
 import { MedievalBackdrop } from './MedievalBackdrop';
 import { PropertyGlyph } from './PropertyGlyph';
 
@@ -28,14 +29,6 @@ interface PropertyScreenProps {
   property: Property;
   onBack: () => void;
   onChangeProperty: () => void;
-}
-
-function Diamond({ size = 6, color }: { size?: number; color: string }) {
-  return (
-    <Svg width={size} height={size} viewBox="0 0 12 12">
-      <Path d="M6 0.8 L11.2 6 L6 11.2 L0.8 6 Z" fill={color} />
-    </Svg>
-  );
 }
 
 function BackArrow({ color }: { color: string }) {

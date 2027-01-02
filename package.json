@@ -35,6 +35,7 @@
     "ios": "expo start --ios",
     "web": "expo start --web",
     "typecheck": "tsc --noEmit",
+    "build:web": "node scripts/build-web.mjs",
     "icons": "node scripts/generate-icons.mjs"
   },
   "private": true

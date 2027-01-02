@@ -9,7 +9,7 @@ import {
   View,
 } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
-import Svg, { Circle, Path } from 'react-native-svg';
+import Svg, { Circle, G, Path, Rect } from 'react-native-svg';
 
 import { ACCENTS } from '../accents';
 import { getPlayerConfig } from '../players';
@@ -26,6 +26,7 @@ interface HubScreenProps {
   onOpenCounters: () => void;
   onOpenTarot: () => void;
   onOpenGameplay: () => void;
+  onOpenDice: () => void;
   onChangePlayer: () => void;
 }
 
@@ -149,8 +150,48 @@ function GameplayGlyph({ color, accent }: { color: string; accent: CounterAccent
   );
 }
 
+/** Dados: par de dados con puntos. */
+function DadosGlyph({ color, accent }: { color: string; accent: CounterAccent }) {
+  return (
+    <Svg width="100%" height="100%" viewBox="0 0 32 32">
+      <G transform="rotate(-14 11 11)">
+        <Rect
+          x="4"
+          y="4"
+          width="13.5"
+          height="13.5"
+          rx="3.1"
+          fill={withAlpha(accent.edgeBright, 0.12)}
+          stroke={accent.edgeBright}
+          strokeWidth="1.7"
+        />
+        <Circle cx="7.9" cy="7.9" r="1.15" fill={accent.edgeBright} />
+        <Circle cx="13.6" cy="13.6" r="1.15" fill={accent.edgeBright} />
+        <Circle cx="13.6" cy="7.9" r="1.15" fill={accent.edgeBright} />
+      </G>
+      <G transform="rotate(11 21 20)">
+        <Rect
+          x="13"
+          y="12"
+          width="16"
+          height="16"
+          rx="3.5"
+          fill={withAlpha(color, 0.17)}
+          stroke={color}
+          strokeWidth="1.9"
+        />
+        <Circle cx="17" cy="16" r="1.45" fill={color} />
+        <Circle cx="25" cy="24" r="1.45" fill={color} />
+        <Circle cx="21" cy="20" r="1.45" fill={color} />
+        <Circle cx="25" cy="16" r="1.45" fill={accent.edgeBright} />
+        <Circle cx="17" cy="24" r="1.45" fill={accent.edgeBright} />
+      </G>
+    </Svg>
+  );
+}
+
 interface HubEntry {
-  key: 'counters' | 'tarot' | 'gameplay';
+  key: 'counters' | 'tarot' | 'gameplay' | 'dice';
   title: string;
   kicker: string;
   description: string;
@@ -161,13 +202,14 @@ interface HubEntry {
   glyph: (props: { color: string; accent: CounterAccent }) => React.ReactNode;
 }
 
-/** Sala principal tras elegir jugador: tres accesos a Contadores, DLC taroc y Jugabilidad. */
+/** Sala principal tras elegir jugador: Contadores, DLC taroc, Jugabilidad y Dados. */
 export function HubScreen({
   player,
   size,
   onOpenCounters,
   onOpenTarot,
   onOpenGameplay,
+  onOpenDice,
   onChangePlayer,
 }: HubScreenProps) {
   const { width, height } = useWindowDimensions();
@@ -208,6 +250,17 @@ export function HubScreen({
       accessibilityLabel: 'Abrir Jugabilidad',
       onPress: onOpenGameplay,
       glyph: GameplayGlyph,
+    },
+    {
+      key: 'dice',
+      title: 'Dados',
+      kicker: 'D4 · D6 · D10 · D12 · D20',
+      description: 'Lanza dados de 4, 6, 10, 12 y 20 caras.',
+      accent: ACCENTS.tide,
+      testID: 'hub-dice',
+      accessibilityLabel: 'Abrir Dados',
+      onPress: onOpenDice,
+      glyph: DadosGlyph,
     },
   ];
 
@@ -299,7 +352,7 @@ export function HubScreen({
               </View>
             </View>
 
-            <View style={styles.playerSlot}>
+            <View style={[styles.playerSlot, compact && styles.playerSlotCompact]}>
               <PlayerBar
                 player={player}
                 onChangePlayer={onChangePlayer}
@@ -307,13 +360,18 @@ export function HubScreen({
               />
             </View>
 
-            <View style={styles.entriesHeader}>
+            <View
+              style={[
+                styles.entriesHeader,
+                compact && styles.entriesHeaderCompact,
+              ]}
+            >
               <View style={styles.entriesRule} />
               <Text style={styles.entriesKicker}>ELIGE TU DESTINO</Text>
               <View style={styles.entriesRule} />
             </View>
 
-            <View style={styles.entries}>
+            <View style={[styles.entries, compact && styles.entriesCompact]}>
               {entries.map((entry) => {
                 const entryAccent = entry.accent;
                 return (
@@ -442,7 +500,7 @@ export function HubScreen({
               })}
             </View>
 
-            <View style={styles.footer}>
+            <View style={[styles.footer, compact && styles.footerCompact]}>
               <View style={styles.savedDot} />
               <Text style={styles.footerText}>
                 GUARDADO EN TU DISPOSITIVO
@@ -563,6 +621,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginTop: 12,
   },
+  playerSlotCompact: {
+    marginTop: 9,
+  },
   entriesHeader: {
     flexDirection: 'row',
     alignItems: 'center',
@@ -570,6 +631,10 @@ const styles = StyleSheet.create({
     marginTop: 16,
     marginBottom: 10,
     paddingHorizontal: 2,
+  },
+  entriesHeaderCompact: {
+    marginTop: 12,
+    marginBottom: 8,
   },
   entriesRule: {
     flex: 1,
@@ -584,6 +649,9 @@ const styles = StyleSheet.create({
   },
   entries: {
     gap: 11,
+  },
+  entriesCompact: {
+    gap: 8,
   },
   entryShadow: {
     backgroundColor: '#0A0D0B',
@@ -608,11 +676,11 @@ const styles = StyleSheet.create({
     paddingVertical: 12,
   },
   entryCompact: {
-    minHeight: 88,
+    minHeight: 82,
     borderRadius: 18,
     gap: 9,
     paddingHorizontal: 10,
-    paddingVertical: 9,
+    paddingVertical: 7,
   },
   entryCorner: {
     position: 'absolute',
@@ -691,6 +759,9 @@ const styles = StyleSheet.create({
     marginTop: 'auto',
     paddingTop: 16,
     paddingBottom: 2,
+  },
+  footerCompact: {
+    paddingTop: 10,
   },
   savedDot: {
     width: 5,

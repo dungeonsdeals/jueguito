@@ -19,6 +19,7 @@ import {
 import { SafeAreaProvider, useSafeAreaInsets } from 'react-native-safe-area-context';
 
 import { CountersScreen } from './src/components/CountersScreen';
+import { DiceScreen } from './src/components/DiceScreen';
 import { GameplayScreen } from './src/components/GameplayScreen';
 import { HubScreen } from './src/components/HubScreen';
 import { MedievalBackdrop } from './src/components/MedievalBackdrop';
@@ -73,7 +74,10 @@ type Screen =
   | 'counters'
   | 'property'
   | 'tarot'
-  | 'gameplay';
+  | 'gameplay'
+  | 'dice';
+
+type DiceOrigin = 'hub' | 'counters';
 
 function blurActiveElementOnWeb() {
   if (Platform.OS !== 'web') return;
@@ -125,6 +129,7 @@ function DungeonDealsApp() {
   const [tarotCategory, setTarotCategory] = useState<TarotCategoryId | null>(null);
   const [combatOpen, setCombatOpen] = useState(false);
   const [cardsOpen, setCardsOpen] = useState(false);
+  const [diceOrigin, setDiceOrigin] = useState<DiceOrigin>('hub');
   const [modifiersOpen, setModifiersOpen] = useState(false);
   const [menuVisible, setMenuVisible] = useState(false);
   const [resetVisible, setResetVisible] = useState(false);
@@ -234,6 +239,10 @@ function DungeonDealsApp() {
         else setScreen('hub');
         return true;
       }
+      if (screen === 'dice') {
+        setScreen(diceOrigin === 'counters' ? 'counters' : 'hub');
+        return true;
+      }
       if (screen === 'hub') {
         setScreen('player');
         return true;
@@ -241,7 +250,7 @@ function DungeonDealsApp() {
       return false;
     });
     return () => subscription.remove();
-  }, [screen, tarotCategory, combatOpen, cardsOpen]);
+  }, [screen, tarotCategory, combatOpen, cardsOpen, diceOrigin]);
 
   const handleChange = useCallback((key: CounterKey, requestedValue: number) => {
     const previous = valuesRef.current[key];
@@ -366,6 +375,25 @@ function DungeonDealsApp() {
     playHaptic('tick');
   }, []);
 
+  const openDiceFromHub = useCallback(() => {
+    setMenuVisible(false);
+    setDiceOrigin('hub');
+    setScreen('dice');
+    playHaptic('tick');
+  }, []);
+
+  const openDiceFromCounters = useCallback(() => {
+    setMenuVisible(false);
+    setDiceOrigin('counters');
+    setScreen('dice');
+    playHaptic('tick');
+  }, []);
+
+  const closeDice = useCallback(() => {
+    setScreen(diceOrigin === 'counters' ? 'counters' : 'hub');
+    playHaptic('tick');
+  }, [diceOrigin]);
+
   const toggleModifiers = useCallback(() => {
     playHaptic('tick');
     setModifiersOpen((open) => !open);
@@ -439,6 +467,7 @@ function DungeonDealsApp() {
           onOpenCounters={openCounters}
           onOpenTarot={openTarot}
           onOpenGameplay={openGameplay}
+          onOpenDice={openDiceFromHub}
           onChangePlayer={goPlayerSelect}
         />
       ) : screen === 'property' && selectedProperty ? (
@@ -464,6 +493,11 @@ function DungeonDealsApp() {
           onCloseCards={closeCards}
           onBackToHub={goHub}
         />
+      ) : screen === 'dice' ? (
+        <DiceScreen
+          fromCounters={diceOrigin === 'counters'}
+          onBack={closeDice}
+        />
       ) : (
         <CountersScreen
           player={player}
@@ -478,6 +512,7 @@ function DungeonDealsApp() {
           onToggleMissionBox={handleToggleMissionBox}
           onChange={handleChange}
           onOpenPropertyMenu={openMenu}
+          onOpenDice={openDiceFromCounters}
           onPlayerChange={goPlayerSelect}
           onBack={goHub}
           onReset={openReset}

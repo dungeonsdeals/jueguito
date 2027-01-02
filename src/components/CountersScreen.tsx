@@ -43,6 +43,8 @@ import { StatCounterCard } from './StatCounterCard';
 import { Torch } from './Torch';
 import { VictoryMenu } from './VictoryMenu';
 
+const DICE_ACCENT = ACCENTS.tide;
+
 interface CountersScreenProps {
   player: PlayerNumber;
   values: CounterValues;
@@ -56,6 +58,7 @@ interface CountersScreenProps {
   onToggleMissionBox: (id: MissionBoxId) => void;
   onChange: (key: CounterKey, value: number) => void;
   onOpenPropertyMenu: () => void;
+  onOpenDice: () => void;
   onPlayerChange: () => void;
   onBack: () => void;
   onReset: () => void;
@@ -164,6 +167,29 @@ function ModifiersIcon({ color = colors.goldBright }: { color?: string }) {
   );
 }
 
+function DiceIcon({
+  size = 16,
+  color = DICE_ACCENT.title,
+}: {
+  size?: number;
+  color?: string;
+}) {
+  return (
+    <Svg width={size} height={size} viewBox="0 0 20 20">
+      <Path
+        d="M5.4 2.4 H14.6 C16.3 2.4 17.6 3.7 17.6 5.4 V14.6 C17.6 16.3 16.3 17.6 14.6 17.6 H5.4 C3.7 17.6 2.4 16.3 2.4 14.6 V5.4 C2.4 3.7 3.7 2.4 5.4 2.4 Z"
+        fill="none"
+        stroke={color}
+        strokeWidth="1.5"
+        strokeLinejoin="round"
+      />
+      <Circle cx="6.8" cy="6.8" r="1.25" fill={color} />
+      <Circle cx="10" cy="10" r="1.25" fill={color} />
+      <Circle cx="13.2" cy="13.2" r="1.25" fill={color} />
+    </Svg>
+  );
+}
+
 function CitiesIcon({ color }: { color: string }) {
   return (
     <Svg width={15} height={15} viewBox="0 0 20 20">
@@ -203,6 +229,7 @@ export function CountersScreen({
   onToggleMissionBox,
   onChange,
   onOpenPropertyMenu,
+  onOpenDice,
   onPlayerChange,
   onBack,
   onReset,
@@ -234,18 +261,6 @@ export function CountersScreen({
 
     return (
       <View style={styles.missionBoxes} testID="mission-boxes">
-        <View style={styles.missionBoxesHeader}>
-          <View style={styles.missionBoxesRule} />
-          <Text
-            style={styles.missionBoxesTitle}
-            numberOfLines={1}
-            maxFontSizeMultiplier={1.1}
-          >
-            CUADROS
-          </Text>
-          <View style={styles.missionBoxesRule} />
-        </View>
-
         <View style={styles.missionBoxesGrid}>
           {MISSION_BOXES.map((box) => {
             const active = missionBoxes[box.id];
@@ -507,6 +522,53 @@ export function CountersScreen({
                   <View style={styles.subtitleRule} />
                 </View>
               </View>
+
+              <Pressable
+                onPress={onOpenDice}
+                accessibilityRole="button"
+                accessibilityLabel="Abrir Dados: lanzar dados de 4, 6, 10, 12 y 20 caras"
+                testID="counters-dice-button"
+                style={({ pressed }) => [
+                  styles.diceLinkShadow,
+                  compact && styles.diceLinkShadowCompact,
+                  pressed && styles.modifiersPressed,
+                ]}
+              >
+                <LinearGradient
+                  colors={['#243F4A', '#152A33', '#0C171D']}
+                  locations={[0, 0.55, 1]}
+                  style={[
+                    styles.diceLinkButton,
+                    compact && styles.diceLinkButtonCompact,
+                    tiny && styles.diceLinkButtonTiny,
+                    { borderColor: DICE_ACCENT.border },
+                  ]}
+                >
+                  <View style={styles.diceLinkIcon}>
+                    <DiceIcon size={tiny ? 14 : 16} color={DICE_ACCENT.title} />
+                  </View>
+                  <Text
+                    style={[
+                      styles.diceLinkLabel,
+                      tiny && styles.diceLinkLabelTiny,
+                    ]}
+                    numberOfLines={1}
+                    maxFontSizeMultiplier={1.1}
+                  >
+                    DADOS
+                  </Text>
+                  <View style={styles.diceLinkRight}>
+                    <Text
+                      style={styles.diceLinkSub}
+                      numberOfLines={1}
+                      maxFontSizeMultiplier={1.05}
+                    >
+                      D4 · D6 · D10 · D12 · D20
+                    </Text>
+                    <ChevronRight color={DICE_ACCENT.title} />
+                  </View>
+                </LinearGradient>
+              </Pressable>
 
               <View
                 testID="main-counters"
@@ -907,6 +969,75 @@ const styles = StyleSheet.create({
     fontSize: 7.2,
     letterSpacing: 1.1,
   },
+  diceLinkShadow: {
+    width: '100%',
+    borderRadius: 12,
+    backgroundColor: '#071014',
+    marginTop: 6,
+    shadowColor: '#000000',
+    shadowOpacity: 0.36,
+    shadowRadius: 6,
+    shadowOffset: { width: 0, height: 3 },
+    elevation: 4,
+  },
+  diceLinkShadowCompact: {
+    borderRadius: 11,
+    marginTop: 5,
+  },
+  diceLinkButton: {
+    height: 38,
+    borderRadius: 12,
+    borderWidth: 1.2,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 8,
+    paddingHorizontal: 11,
+  },
+  diceLinkButtonCompact: {
+    height: 35,
+    borderRadius: 11,
+    gap: 7,
+    paddingHorizontal: 10,
+  },
+  diceLinkButtonTiny: {
+    height: 33,
+    borderRadius: 10,
+    gap: 6,
+    paddingHorizontal: 9,
+  },
+  diceLinkIcon: {
+    width: 20,
+    alignItems: 'center',
+    justifyContent: 'center',
+  },
+  diceLinkLabel: {
+    fontFamily: fonts.label,
+    fontSize: 10.2,
+    letterSpacing: 1.8,
+    color: DICE_ACCENT.title,
+    textShadowColor: 'rgba(0, 0, 0, 0.7)',
+    textShadowOffset: { width: 0, height: 1 },
+    textShadowRadius: 1,
+  },
+  diceLinkLabelTiny: {
+    fontSize: 9.4,
+    letterSpacing: 1.5,
+  },
+  diceLinkRight: {
+    flex: 1,
+    minWidth: 0,
+    flexDirection: 'row',
+    alignItems: 'center',
+    justifyContent: 'flex-end',
+    gap: 7,
+  },
+  diceLinkSub: {
+    flexShrink: 1,
+    fontFamily: fonts.body,
+    fontSize: 8.1,
+    letterSpacing: 0.3,
+    color: '#A9CBD6',
+  },
   counters: {
     width: '100%',
     gap: 9,
@@ -926,24 +1057,7 @@ const styles = StyleSheet.create({
   missionBoxes: {
     flex: 1,
     minWidth: 0,
-  },
-  missionBoxesHeader: {
-    flexDirection: 'row',
-    alignItems: 'center',
-    gap: 5,
-    marginBottom: 5,
-  },
-  missionBoxesRule: {
-    flex: 1,
-    height: 1,
-    backgroundColor: 'rgba(196, 163, 220, 0.34)',
-  },
-  missionBoxesTitle: {
-    fontFamily: fonts.label,
-    fontSize: 7,
-    letterSpacing: 1.3,
-    color: '#D6C0EA',
-    textAlign: 'center',
+    justifyContent: 'center',
   },
   missionBoxesGrid: {
     flexDirection: 'row',

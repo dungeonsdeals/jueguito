@@ -1,6 +1,6 @@
 # Dungeon Deals · Contadores de la mazmorra
 
-Aplicación móvil hecha con **Expo SDK 58** y **React Native**, compatible con **Android**, **iPhone** y **Expo Go**. El recorrido empieza eligiendo **jugador (1–5)**, sigue en una **sala principal** con tres botones —**Contadores**, **DLC taroc** y **Jugabilidad**— y reúne en un solo lugar los contadores de la partida, los cuadros de misión, los títulos que dan puntos de victoria, las reglas de las ciudades, las 78 cartas del tarot, la explicación completa del combate y la guía de cartas principales y secundarias.
+Aplicación móvil hecha con **Expo SDK 58** y **React Native**, compatible con **Android**, **iPhone** y **Expo Go**. El recorrido empieza eligiendo **jugador (1–5)**, sigue en una **sala principal** con cuatro botones —**Contadores**, **DLC taroc**, **Jugabilidad** y **Dados**— y reúne en un solo lugar los contadores de la partida, los cuadros de misión, los títulos que dan puntos de victoria, las reglas de las ciudades, las 78 cartas del tarot, la explicación completa del combate, la guía de cartas principales y secundarias y los dados de **D4, D6, D10, D12 y D20**.
 
 ![Dungeon Deals · sala principal](capturas/02-sala-principal.png)
 
@@ -60,13 +60,14 @@ npx expo start --lan
 
 ### 2 · Sala principal
 
-Tres botones, en este orden:
+Cuatro botones, en este orden:
 
 1. **Contadores** — abre la pantalla de contadores de la partida.
 2. **DLC taroc** — abre las 5 categorías y las 78 cartas del tarot.
 3. **Jugabilidad** — abre las reglas; dentro están **Combate** (`1*`) y **Cartas** (`2*`).
+4. **Dados** — abre la pantalla de dados con **D4, D6, D10, D12 y D20**.
 
-La barra superior muestra el jugador activo y el botón **CAMBIAR**, que vuelve a la selección de jugador. En Android, el botón físico «atrás» recorre el mismo camino: Contadores → Sala, DLC taroc → Sala, Jugabilidad → Sala (y dentro de Jugabilidad, Cartas o Combate → lista de temas) y Sala → Selección de jugador.
+La barra superior muestra el jugador activo y el botón **CAMBIAR**, que vuelve a la selección de jugador. En Android, el botón físico «atrás» recorre el mismo camino: Contadores → Sala, DLC taroc → Sala, Jugabilidad → Sala (y dentro de Jugabilidad, Cartas o Combate → lista de temas), Dados → Sala o Contadores (según desde dónde se abriera) y Sala → Selección de jugador.
 
 ### 3 · Contadores
 
@@ -76,17 +77,18 @@ Seis barras principales, cada una con su placa, su color, su escudo y sus marcas
 | --- | --- | --- |
 | **Vueltas** | 0–15 | Flechas − / +. |
 | **Stops** | 0–5 | Flechas − / +. |
-| **Misiones exitosas** | 0–10 | Tarjeta dividida en dos mitades: a la izquierda el contador 0–10; a la derecha los **4 cuadros de misión** (Two crowns, Dark night, New lands, Tortuga). Debajo, **Simpatía** y el desplegable **Ciudades**. |
+| **Misiones exitosas** | 0–10 | Tarjeta dividida en dos mitades: a la izquierda el contador 0–10; a la derecha los **4 cuadros de misión** (Two crowns, Dark night, New lands, Tortuga), sin título encima. Debajo, **Simpatía** y el desplegable **Ciudades**. |
 | **Propiedades** | 0–15 | El título de la barra siempre dice `PROPIEDADES`; al tocarlo se abre la lista de las 10 propiedades. |
 | **Esbirros derrotados** | 0–10 | Flechas − / +. |
 | **Puntos de victoria** | 0–5 | **Automático**: no tiene flechas; muestra `AUTO` y la fracción `PV / 5`. Sale de los títulos iluminados. |
 
 - Las flechas se desactivan al llegar al mínimo o al máximo y los clics forzados no alteran el valor.
 - Debajo de cada barra hay marcas que se encienden según el valor (las de Puntos de victoria son 5, una por punto).
+- Debajo del título de la pantalla hay un botón **DADOS** (`D4 · D6 · D10 · D12 · D20`) que abre la misma pantalla de dados que el botón **Dados** de la sala principal; al volver desde ahí, la flecha superior dice **VOLVER** y regresa a Contadores.
 
 #### Cuadros de misión (mitad derecha de Misiones exitosas)
 
-La tarjeta morada de **Misiones exitosas** está dividida en dos mitades por una línea vertical: la izquierda conserva el contador 0–10 con sus flechas, su escudo y sus marcas; la derecha contiene una rejilla de **4 cuadros seleccionables**, más alta que antes para que todo quepa:
+La tarjeta morada de **Misiones exitosas** está dividida en dos mitades por una línea vertical: la izquierda conserva el contador 0–10 con sus flechas, su escudo y sus marcas; la derecha contiene una rejilla de **4 cuadros seleccionables**, centrada verticalmente y **sin título**: ya no muestra el encabezado «CUADROS» ni sus líneas decorativas, solo los cuatro cuadros:
 
 | Cuadro | Nombre visible | Estado |
 | --- | --- | --- |
@@ -148,7 +150,24 @@ El botón **Modificadores** (al final de la pantalla de contadores) despliega un
 
 El botón **Reiniciar** pide confirmación antes de actuar. El diálogo avisa de que **Vueltas, Stops, Misiones exitosas, Simpatía, Propiedades, Esbirros derrotados, Puntos de victoria, Ataque, Defensa y Movimiento** vuelven a 0 y de que se **apagan los títulos de victoria y los cuadros de misión Two crowns, Dark night, New lands y Tortuga**; el jugador y la propiedad elegida se conservan. Cancelar no cambia nada (ni los cuadros encendidos).
 
-### 4 · DLC taroc
+### 4 · Dados
+
+Pantalla accesible desde el cuarto botón de la sala principal (**Dados**) o desde el botón **DADOS** de Contadores. Tiene un panel de resultado y cinco botones, en este orden:
+
+| Botón | Caras | Resultado |
+| --- | --- | --- |
+| **D4** | 4 | Entero del **1 al 4**. |
+| **D6** | 6 | Entero del **1 al 6**. |
+| **D10** | 10 | Entero del **1 al 10**. |
+| **D12** | 12 | Entero del **1 al 12**. |
+| **D20** | 20 | Entero del **1 al 20**. |
+
+- Al tocar un dado se lanza al instante: el panel superior muestra **RESULTADO · Dx** con el número obtenido y la frase «Salió un N en el Dx.»; antes de la primera tirada muestra `?` y «Toca un dado para lanzarlo.».
+- El dado lanzado queda resaltado en azul marea y cada botón guarda en una pequeña placa su última tirada.
+- Cada lanzamiento es independiente y aleatorio (un entero uniforme entre 1 y el número de caras); los resultados **no se guardan** al cerrar la app ni afectan a los contadores de la partida.
+- La flecha superior vuelve a la pantalla desde la que se entró: **SALA** si se abrió desde la sala principal o **VOLVER** si se abrió desde Contadores (en Android, el botón físico «atrás» hace lo mismo).
+
+### 5 · DLC taroc
 
 Cinco cuadros seleccionables; cada uno abre su lista de cartas con marca, nombre y efecto:
 
@@ -173,7 +192,7 @@ En total **5 palos · 78 cartas**. Los textos de efectos se tomaron tal cual del
 
 Las cartas del As al 10 y los Arcanos Mayores no llevan icono de rango; la placa con el icono es un poco más alta para que el nombre quepa completo (incluido «Caballero»).
 
-### 5 · Jugabilidad → Combate
+### 6 · Jugabilidad → Combate
 
 **Jugabilidad** muestra dos temas: **1\* Combate** y **2\* Cartas**. Al tocar **Combate** se abre su descripción completa:
 
@@ -189,7 +208,7 @@ Las cartas del As al 10 y los Arcanos Mayores no llevan icono de rango; la placa
   - **Batalla vs un esbirro (esqueleto):** el caballero lanza el dado de PRESICIÓN → **D12 = 8** frente a una **defensa del esqueleto de 5** → pasa, ataque efectivo. Daño fijo + modificador por esbirro: **3 de daño fijo + D4 = 4 → 7 de daño total**. Vida del esqueleto: 5 → **muere**.
   - **Batalla vs otro jugador (marqués oscuro):** el caballero lanza el dado de PRESICIÓN → **D12 = 4** frente a una **defensa del marqués oscuro de 6** → no pasa, ataque inefectivo. El marqués contraataca con **4 de daño fijo**; vida del caballero: 15, decide utilizar 1 PArm. **Termina la batalla.**
 
-### 6 · Jugabilidad → Cartas
+### 7 · Jugabilidad → Cartas
 
 El tema **2\* Cartas** (debajo de Combate) abre la guía «Cartas · principales y secundarias». Tiene tres bloques:
 
@@ -285,17 +304,21 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 | --- | --- |
 | ![Cartas: dirección y rango](capturas/17-cartas-rango.png) | ![Cartas: secundarias](capturas/18-cartas-secundarias.png) |
 
+| Dados: D4, D6, D10, D12 y D20 | Dados en 360 × 640 |
+| --- | --- |
+| ![Dados](capturas/19-dados.png) | ![Dados compactos](capturas/20-dados-360x640.png) |
+
 | Confirmar reinicio | Vista compacta 360 × 640 |
 | --- | --- |
-| ![Confirmar reinicio](capturas/19-confirmar-reinicio.png) | ![Vista compacta](capturas/20-compacto-360x640.png) |
+| ![Confirmar reinicio](capturas/21-confirmar-reinicio.png) | ![Vista compacta](capturas/22-compacto-360x640.png) |
 
 | Modificadores en 360 × 640 | Tarot con iconos de rango en 360 × 640 |
 | --- | --- |
-| ![Modificadores compactos](capturas/21-modificadores-360x640.png) | ![Tarot compacto](capturas/22-tarot-copas-360x640.png) |
+| ![Modificadores compactos](capturas/23-modificadores-360x640.png) | ![Tarot compacto](capturas/24-tarot-copas-360x640.png) |
 
 | Cartas en 360 × 640 |
 | --- |
-| ![Cartas compactas](capturas/23-cartas-360x640.png) |
+| ![Cartas compactas](capturas/25-cartas-360x640.png) |
 
 ## Detalles técnicos
 
@@ -308,7 +331,8 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
   - `@dungeon-deals/property/v1`: la propiedad seleccionada.
   - `@dungeon-deals/player/v1`: el jugador activo.
   - **Migración desde v2:** si solo existen datos de `@dungeon-deals/counters/v2`, se cargan `simpatia` como Simpatía interior, `espada` → `ataque`, `escudo` → `defensa` y `flecha` → `movimiento`; el resto de contadores nuevos empieza en 0.
-- Navegación con estado de React (sin librerías de navegación): `player | hub | counters | property | tarot | gameplay`, con `tarotCategory`, `combatOpen`, `cardsOpen`, `modifiersOpen`, `menuVisible` y `resetVisible`. En Android, el botón físico «atrás» sigue la jerarquía de pantallas y cierra los modales abiertos (dentro de Jugabilidad, primero Cartas/Combate → lista de temas → Sala).
+- Navegación con estado de React (sin librerías de navegación): `player | hub | counters | property | tarot | gameplay | dice`, con `tarotCategory`, `combatOpen`, `cardsOpen`, `diceOrigin`, `modifiersOpen`, `menuVisible` y `resetVisible`. En Android, el botón físico «atrás» sigue la jerarquía de pantallas y cierra los modales abiertos (dentro de Jugabilidad, primero Cartas/Combate → lista de temas → Sala; Dados vuelve a Contadores o a la Sala según su origen).
+- Los dados viven en `src/dice.ts`: `DICE` define D4, D6, D10, D12 y D20 con sus caras y `rollDie(sides, rng?)` devuelve `Math.floor(rng() * caras) + 1` (entero uniforme de 1 a caras, con `Math.random` por defecto y un generador opcional para pruebas). `DiceScreen` no guarda estado en AsyncStorage: cada lanzamiento es independiente.
 - Los puntos de victoria nunca se editan a mano: se calculan como la suma de los títulos iluminados con tope en 5 PV (`getVictoryRawPoints` da la suma real y `getVictoryPoints` aplica `min(5, real)`). Ningún título se bloquea por exceso y los datos guardados conservan todos los títulos iluminados. Al cargar datos guardados se sanean títulos y variantes, se resincroniza el contador y se sanean los cuadros de misión.
 - Animaciones con la API `Animated` de React Native; háptica con `expo-haptics`; degradados con `expo-linear-gradient`; iconos, ornamentos, glifos de propiedades y los modificadores con `react-native-svg`.
 - Tipografías incluidas en el bundle: **Grenze Gotisch** (título y nombres de propiedad), **Cinzel** (etiquetas y textos) y **Cinzel Decorative** (números).
@@ -333,9 +357,10 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 │   │   ├── CardsGuide.tsx          # Detalle «Jugabilidad → Cartas»: principales, elementos y secundarias
 │   │   ├── CitiesDialog.tsx        # Desplegable «Ciudades» con reglas y Simpatía actual
 │   │   ├── CounterCard.tsx         # Barra-contador (manual o automática) con escudo, número, marcas y mitad derecha opcional
-│   │   ├── CountersScreen.tsx      # Pantalla de contadores, cuadros de misión, Simpatía, PV y Modificadores
+│   │   ├── CountersScreen.tsx      # Pantalla de contadores, botón Dados, cuadros de misión, Simpatía, PV y Modificadores
+│   │   ├── DiceScreen.tsx          # «Dados»: resultado y botones D4, D6, D10, D12 y D20
 │   │   ├── GameplayScreen.tsx      # «Jugabilidad»: lista de temas, «Combate» y «Cartas»
-│   │   ├── HubScreen.tsx           # Sala principal con los tres botones
+│   │   ├── HubScreen.tsx           # Sala principal con los cuatro botones
 │   │   ├── MedievalBackdrop.tsx    # Fondo SVG: muro de piedra, arco, luz y viñeta
 │   │   ├── PlayerBar.tsx           # Barra del jugador activo con «CAMBIAR»
 │   │   ├── PlayerCrest.tsx         # Escudo del jugador
@@ -351,6 +376,7 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 │   │   └── VictoryMenu.tsx         # «Puntos de victoria»: títulos iluminables sin bloqueos y aviso de exceso
 │   ├── accents.ts                  # Paletas de color (oro, ascua, violeta, musgo, marea, piedra)
 │   ├── counters.ts                 # Barras, Simpatía, Modificadores y límites
+│   ├── dice.ts                     # Dados D4, D6, D10, D12 y D20 y lanzamiento aleatorio
 │   ├── missions.ts                 # Cuadros de misión: Two crowns, Dark night, New lands y Tortuga
 │   ├── players.ts                  # Jugadores 1–5 y sus colores
 │   ├── properties.ts               # Las 10 propiedades, su impuesto, copias, glifos y reglas
@@ -382,10 +408,11 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
 - `npx tsc --noEmit`: sin errores.
 - `npx expo-doctor`: 19/20 comprobaciones superadas. El único aviso indica que no puede confirmar que `.expo/` esté ignorado por Git (la carpeta de trabajo no es un repositorio Git); `.expo/` sí figura en `.gitignore`.
 - `npx expo export --platform android`, `--platform ios` y `--platform web`: bundles de producción generados correctamente.
-- Prueba funcional automatizada con Chrome móvil (Playwright), **602 comprobaciones superadas y 0 fallos**, en 390 × 844, 360 × 640, 375 × 667, 390 × 780 y 1280 × 800:
-  - **Flujo:** selección → sala principal → Contadores / DLC taroc / Jugabilidad; «CAMBIAR» vuelve a la selección; cada pantalla regresa a su padre y el jugador y su color se mantienen.
+- Prueba funcional automatizada con Chrome móvil (Playwright), **729 comprobaciones superadas y 0 fallos**, en 390 × 844, 360 × 640, 375 × 667, 390 × 780 y 1280 × 800:
+  - **Flujo:** selección → sala principal (cuatro accesos: Contadores, DLC taroc, Jugabilidad y Dados) → cada pantalla; «CAMBIAR» vuelve a la selección; cada pantalla regresa a su padre y el jugador y su color se mantienen.
   - **Contadores:** las 6 barras con títulos correctos; rangos Vueltas 0–15, Stops 0–5, Misiones exitosas 0–10, Propiedades 0–15, Esbirros derrotados 0–10, con flechas bloqueadas en mínimo y máximo y clics forzados sin efecto.
-  - **Misiones exitosas (cuadros):** la tarjeta está dividida en dos mitades (contador a la izquierda; rejilla 2×2 de cuadros a la derecha); los 4 cuadros Two crowns, Dark night, New lands y Tortuga se encienden y se apagan de forma independiente sin alterar el contador ni la Simpatía; se comprueba su ajuste en 360 × 640 y que se conservan al recargar y se apagan al reiniciar.
+  - **Misiones exitosas (cuadros):** la tarjeta está dividida en dos mitades (contador a la izquierda; rejilla 2×2 de cuadros a la derecha) **sin el título «CUADROS»** ni líneas decorativas, con los cuatro cuadros centrados verticalmente; los 4 cuadros Two crowns, Dark night, New lands y Tortuga se encienden y se apagan de forma independiente sin alterar el contador ni la Simpatía; se comprueba su ajuste en 360 × 640 y que se conservan al recargar y se apagan al reiniciar.
+  - **Dados:** el cuarto botón de la sala principal (tarjeta azul marea con rango `D4 · D6 · D10 · D12 · D20`) abre la pantalla Dados; los cinco botones aparecen en orden D4, D6, D10, D12 y D20 con su rango visible y etiqueta accesible; el panel muestra `?` al entrar y luego **RESULTADO · Dx** con la frase «Salió un N en el Dx.»; con decenas de tiradas por dado todos los valores son enteros dentro de 1–caras (D4 → 1–4, D6 → 1–6, D10 → 1–10, D12 → 1–12, D20 → 1–20), los resultados varían, el dado lanzado queda resaltado con su última tirada y solo uno seleccionado; Dados se abre también desde el botón **DADOS** de Contadores, cuya flecha vuelve a Contadores (no a la sala), mientras que desde la sala la flecha dice **SALA** y vuelve a la sala; en los 5 tamaños no hay desbordamientos y el panel de resultado cabe en pantalla.
   - **Simpatía:** rango −5 a 5 con bloqueo en ambos extremos, sin alterar Misiones exitosas; el desplegable Ciudades muestra las 4 reglas y el estado correcto para cada valor (menos de 2, 2–3 y 4 o más).
   - **Puntos de victoria:** introducción, regla de una vez por partida, los 10 títulos con su descripción y PV, 10 tarjetas + 2 variantes de Héroe Legendario; iluminar, apagar, cambiar de variante sin acumular; **sin ningún título deshabilitado**; con 3 + 4 = 7 PV reales, 5 + 2 = 9, etc. el contador marca 5, se muestra el aviso «Títulos iluminados: N PV · el contador marca 5», se anuncia ¡VICTORIA! y al apagar títulos el contador baja según la suma real; el aviso de exceso cabe también en 360 × 640.
   - **Propiedades:** el título de la barra permanece fijo en `PROPIEDADES`; el menú lista las 10 propiedades, la selección abre su ficha, «CAMBIAR» recuerda la activa y «VOLVER» regresa a Contadores.
@@ -394,15 +421,16 @@ Las reglas están escritas tal como se indicaron, con correcciones ligeras de or
   - **Jugabilidad → Combate:** reglas de combate, bloque contra jefes, ejemplos del esqueleto y del marqués oscuro, y vuelta a Jugabilidad y a la sala.
   - **Jugabilidad → Cartas:** el ítem 2\* Cartas abre su detalle con Principales (Hechizos, Objetos, Tesoros, Trampas, Fogata, Misiones y Territorios), Elementos y Secundarias; se comprueba el icono azul redondeado de puntos de conjuro con su número, las 4 filas de espacios libres con los colores reales de las 3 mini cartas (3/0, 2/1, 1/2, 0/3 blancas/grises), la trampa de oso con número, el rombo con número y el círculo sin límite, las flechas de una y ambas direcciones, la moneda de la fogata, las misiones en ciudades, los precios de territorios y las fichas de Personajes, Jefes y Esbirros; vuelta con el botón inferior y con la flecha, y sin desbordamientos en los 5 tamaños.
   - **Persistencia, migración y reinicio:** recarga con todos los contadores, Simpatía, modificadores, títulos, cuadros de misión y propiedad; migración desde `counters/v2` (incluida `flecha` → `movimiento`); saneado de `missions/v1` con datos corruptos; cancelar reinicio no cambia nada (conserva cuadros encendidos); confirmar deja todo en 0, apaga los títulos y los 4 cuadros, conserva jugador y propiedad, y persiste (se borran `victory/v1` y `missions/v1`).
-  - **Vistas:** sin desbordamiento horizontal en las cuatro pantallas principales y en todos los tamaños; diálogos de Ciudades y Títulos dentro de la pantalla; panel de Modificadores visible tras desplegarse incluso en 360 × 640.
+  - **Vistas:** sin desbordamiento horizontal en todas las pantallas y en todos los tamaños; los cuatro accesos de la sala principal son alcanzables y caben en 390 × 844 y 360 × 640; la pantalla Dados cabe completa en 360 × 640 y 1280 × 800; diálogos de Ciudades y Títulos dentro de la pantalla; panel de Modificadores visible tras desplegarse incluso en 360 × 640.
   - **Cero errores de consola** en todo el recorrido.
 - QR regenerado con corrección de errores alta y verificado con decodificador: coincide exactamente con el enlace del túnel activo.
-- Manifiestos y bundles de Android e iOS descargados a través del túnel: respuesta 200 con la app **Dungeon Deals**, runtime `exposdk:58.0.0` y los identificadores de las pantallas y funciones nuevas (`hub-screen`, `counters-screen`, `tarot-screen`, `gameplay-screen`, `combat-detail`, `cards-detail`, `mission-boxes`, `tarot-rank-caballero`, `cards-slots-icon-2`, `victory-menu-excess`…).
+- Manifiestos y bundles de Android e iOS descargados a través del túnel: respuesta 200 con la app **Dungeon Deals**, runtime `exposdk:58.0.0` y los identificadores de las pantallas y funciones nuevas (`hub-screen`, `hub-dice`, `counters-screen`, `counters-dice-button`, `dice-screen`, `dice-button-`, `dice-result-value`, `dice-back`, `tarot-screen`, `gameplay-screen`, `combat-detail`, `cards-detail`, `mission-boxes`, `tarot-rank-caballero`, `cards-slots-icon-2`, `victory-menu-excess`…); se comprueba además que el antiguo rótulo `CUADROS` ya no viaja en el bundle.
 
 ## Notas
 
 - Los valores siempre se mantienen dentro de su rango (0–15, 0–5, 0–10, −5–5, −8–8) incluso si se manipula el almacenamiento local. Los títulos de victoria pueden sumar más de 5 PV reales, pero el contador de Puntos de victoria se recalcula desde los títulos y **nunca muestra más de 5**.
 - El botón «Reiniciar» solo actúa tras confirmar en el diálogo y no borra al jugador ni la propiedad seleccionada; sí apaga los 4 cuadros de misión.
 - Los títulos de victoria y los cuadros de misión se pueden marcar y desmarcar en cualquier momento; al reiniciar se apagan todos.
+- Los dados no se guardan: cada lanzamiento es independiente y volver a abrir Dados empieza sin resultado (`?`) y sin placas de última tirada.
 - Para borrar todos los datos locales basta con eliminar los datos de Expo Go o desinstalarla.
 - La prueba funcional se hizo en la vista web móvil y mediante exportación de los bundles nativos; no había un dispositivo físico conectado a este entorno.
